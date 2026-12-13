@@ -71,8 +71,8 @@
         public static bool JunkCattleValue { get { return false; } set { } }
         public static bool SellFromBothRostersValue { get { return S.SellFromBothRostersValue; } set { S.SellFromBothRostersValue = value; } }
 
-        public static bool BuyHorsesValue { get { return S.BuyLivestockValue; } set { S.BuyLivestockValue = value; } }
-        public static bool SellHorsesValue { get { return S.SellLivestockValue; } set { S.SellLivestockValue = value; } }
+        public static bool BuyHorsesValue { get { return S.BuyHorsesValue; } set { S.BuyHorsesValue = value; } }
+        public static bool SellHorsesValue { get { return S.SellHorsesValue; } set { S.SellHorsesValue = value; } }
         public static bool BuyWeaponsValue { get { return S.BuyWeaponsValue; } set { S.BuyWeaponsValue = value; } }
         public static bool SellWeaponsValue { get { return S.SellWeaponsValue; } set { S.SellWeaponsValue = value; } }
         public static bool BuyArmorValue { get { return S.BuyArmorValue; } set { S.BuyArmorValue = value; } }

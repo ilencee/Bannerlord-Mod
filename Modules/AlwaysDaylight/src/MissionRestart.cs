@@ -20,8 +20,10 @@ namespace AlwaysDaylight
     /// </summary>
     internal static class MissionRestart
     {
+        private const int MaxPendingRestartFrames = 900; // ~15s at 60fps
         private static MobileParty _enemy;
         private static bool _pendingRestart;
+        private static int _pendingRestartFrames;
         private static bool _confirmPending;
 
         /// <summary>进场时记录当前野战的敌方队伍（只读战役层状态，不改任何东西）。</summary>
@@ -104,12 +106,14 @@ namespace AlwaysDaylight
             try
             {
                 _pendingRestart = true;
+                _pendingRestartFrames = 0;
                 mission.RetreatMission();
                 Diagnostics.ClockEvent("mission ended for relight restart -> " + _enemy.StringId);
             }
             catch (Exception e)
             {
                 _pendingRestart = false;
+                _pendingRestartFrames = 0;
                 Diagnostics.Error("MissionRestart.RequestRestart", e);
                 InformationManager.DisplayMessage(new InformationMessage(
                     "无法自动重开战斗，新时刻将在下次进入战斗时生效。"));
@@ -125,9 +129,22 @@ namespace AlwaysDaylight
                 if (Mission.Current == null && _enemy != null) { _enemy = null; }
                 return;
             }
-            if (Mission.Current != null) { return; }
+            if (Mission.Current != null)
+            {
+                _pendingRestartFrames++;
+                if (_pendingRestartFrames > MaxPendingRestartFrames)
+                {
+                    _pendingRestart = false;
+                    _pendingRestartFrames = 0;
+                    Diagnostics.ClockEvent("pending restart timed out");
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        "自动重开等待超时，新时刻将在下次进入战斗时生效。"));
+                }
+                return;
+            }
 
             _pendingRestart = false;
+            _pendingRestartFrames = 0;
             MobileParty main = MobileParty.MainParty;
             if (main == null || _enemy == null || !_enemy.IsActive)
             {

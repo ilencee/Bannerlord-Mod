@@ -1,0 +1,19 @@
+<!--
+  可汇总经验条：显示士兵原生经验的汇总，做成「标题下方的原版信息行」。
+
+  视觉要点（v0.6.3）：
+  - Brush 用 Party.Text.CenterName —— 就是人物名字「卡吕托斯」那一套：
+    Galahad 衬线体 + #E1E1E1 + 0.4 描边 + 黑辉光。和原版文字同族，不再像外挂文字。
+  - FontSize 20（标题「部队」是 48，这里是它的副信息层，约 40%，有层次但不抢）。
+  - 不自绘底板：位置在标签栏下沿的原生深色背景上，加底反而像浮窗。
+
+  坐标（1080 基准）：
+  - 顶部标签栏 0..176，标题 48 号字实际占约 63..119；
+  - 本面板 Top + MarginTop=120、高 26 → 120..146，正好接在标题下沿；
+  - 人物名字（CharacterInfo, MarginTop=150）在其下方，留 4px 不重叠。
+-->
+<ListPanel Id="TownComprehensiveServicesPartyPoolBar" IsVisible="@ShowExperiencePoolBar" WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="26" HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="120" StackLayout.LayoutMethod="HorizontalLeftToRight" DoNotPassEventsToChildren="true">
+  <Children>
+    <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" Brush="Party.Text.CenterName" Brush.FontSize="20" Text="@ExperiencePoolText" VerticalAlignment="Center" />
+  </Children>
+</ListPanel>

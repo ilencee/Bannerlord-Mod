@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/BUTR/Bannerlord.XmlSchemas/master/SubModule.xsd">
+	<Id value="TownComprehensiveServices" />
+	<Name value="Town Comprehensive Services" />
+	<Version value="v0.7.7" />
+	<DefaultModule value="false" />
+	<ModuleCategory value="Singleplayer" />
+
+	<DependedModules>
+		<DependedModule Id="Native" />
+		<DependedModule Id="SandBoxCore" />
+		<DependedModule Id="Sandbox" />
+
+		<!-- 目标游戏版本：Bannerlord 1.5.7（PC）。
+		     v0.4.1：去掉 StoryMode 硬依赖 —— 代码零引用，留着只会让沙盒模式玩家被迫加载主线模块。
+		     版本约束统一放到下面的 DependedModuleMetadatas（与 ArenaOverhaulRedux 一致的标准写法）。 -->
+		<DependedModule Id="Bannerlord.MBOptionScreen" />
+		<DependedModule Id="Bannerlord.Harmony" />
+		<DependedModule Id="Bannerlord.ButterLib" />
+		<DependedModule Id="Bannerlord.UIExtenderEx" />
+	</DependedModules>
+
+	<!-- 显式加载顺序：前置必须在本文档前完成初始化（Harmony 打补丁、UIExtenderEx 注册注入）。
+	     注意属性名是小写 id/order/version（照 ArenaOverhaulRedux / ButterLib 的社区标准写法）。 -->
+	<DependedModuleMetadatas>
+		<DependedModuleMetadata id="Bannerlord.Harmony" order="LoadBeforeThis" version="v2.4.*" />
+		<DependedModuleMetadata id="Bannerlord.ButterLib" order="LoadBeforeThis" version="v2.12.0" />
+		<DependedModuleMetadata id="Bannerlord.UIExtenderEx" order="LoadBeforeThis" version="v3.0.3" />
+		<DependedModuleMetadata id="Bannerlord.MBOptionScreen" order="LoadBeforeThis" version="v5.13.1" />
+	</DependedModuleMetadatas>
+
+	<SubModules>
+		<SubModule>
+			<Name value="TownComprehensiveServices" />
+			<DLLName value="TownComprehensiveServices.dll" />
+			<SubModuleClassType value="TownComprehensiveServices.MySubModule" />
+			<Tags>
+				<Tag key="DedicatedServerType" value="none" />
+				<Tag key="IsNoRenderModeElement" value="false" />
+			</Tags>
+		</SubModule>
+	</SubModules>
+
+	<Xmls>
+	</Xmls>
+</Module>

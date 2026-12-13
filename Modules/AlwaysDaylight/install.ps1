@@ -35,7 +35,11 @@ if (Test-Path -LiteralPath $targetModuleDir) {
     $backupRoot = Join-Path $moduleRoot '.install-backup'
     # Guard: if this script is run from inside the game module, the backup must not be
     # placed inside the folder being moved.
-    if ($backupRoot.StartsWith($targetModuleDir, [StringComparison]::OrdinalIgnoreCase)) {
+    $backupRootFull = [System.IO.Path]::GetFullPath($backupRoot)
+    $targetFull = [System.IO.Path]::GetFullPath($targetModuleDir).TrimEnd([System.IO.Path]::DirectorySeparatorChar)
+    $targetPrefix = $targetFull + [System.IO.Path]::DirectorySeparatorChar
+    if ($backupRootFull.Equals($targetFull, [StringComparison]::OrdinalIgnoreCase) -or
+        $backupRootFull.StartsWith($targetPrefix, [StringComparison]::OrdinalIgnoreCase)) {
         $backupRoot = Join-Path $env:TEMP 'AlwaysDaylight-backup'
     }
     New-Item -ItemType Directory -Force -Path $backupRoot | Out-Null

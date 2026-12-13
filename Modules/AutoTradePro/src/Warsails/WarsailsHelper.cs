@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
@@ -11,6 +12,32 @@ namespace AutoTrader.Warsails
     /// </summary>
     public static class WarsailsHelper
     {
+        // 这些反射结果在整个进程内不会变，缓存后避免每次交易（港口模式是每件货物）都
+        // 重新 GetType/GetMethod/GetProperty。
+        private static Type _cachedModelType;
+        private static MethodInfo _cachedCapacityMethod;
+        private static MethodInfo _cachedWeightMethod;
+        private static Type _cachedResultType;
+        private static PropertyInfo _cachedResultNumberProperty;
+        private static int _lastCapacity = int.MinValue;
+        private static float _lastWeight = float.NaN;
+
+        private static PropertyInfo GetResultNumberProperty(object result)
+        {
+            Type resultType = result.GetType();
+            if (_cachedResultNumberProperty != null && _cachedResultType == resultType)
+            {
+                return _cachedResultNumberProperty;
+            }
+            PropertyInfo property = resultType.GetProperty("ResultNumber");
+            if (property != null)
+            {
+                _cachedResultType = resultType;
+                _cachedResultNumberProperty = property;
+            }
+            return property;
+        }
+
         /// <summary>
         /// Gets the NavalDLCInventoryCapacityModel instance if available and active.
         /// </summary>
@@ -34,8 +61,12 @@ namespace AutoTrader.Warsails
                 return null;
             }
 
-            // Get the NavalDLCInventoryCapacityModel type
-            modelType = warsailsAssembly.GetType("NavalDLC.GameComponents.NavalDLCInventoryCapacityModel");
+            // Get the NavalDLCInventoryCapacityModel type（反射查找一次即可）
+            if (_cachedModelType == null)
+            {
+                _cachedModelType = warsailsAssembly.GetType("NavalDLC.GameComponents.NavalDLCInventoryCapacityModel");
+            }
+            modelType = _cachedModelType;
             if (modelType == null)
             {
                 AutoTraderHelpers.PrintDebugMessage("WarsailsHelper: NavalDLCInventoryCapacityModel type not found");
@@ -79,10 +110,15 @@ namespace AutoTrader.Warsails
                     return 0;
                 }
 
-                // Get the CalculateInventoryCapacity method
-                var calculateMethod = modelType.GetMethod("CalculateInventoryCapacity", 
-                    BindingFlags.Public | BindingFlags.Instance);
-                
+                // Get the CalculateInventoryCapacity method (cached)
+                if (_cachedCapacityMethod == null)
+                {
+                    _cachedCapacityMethod = modelType
+                        .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                        .FirstOrDefault(m => m.Name == "CalculateInventoryCapacity" && m.GetParameters().Length == 7);
+                }
+                var calculateMethod = _cachedCapacityMethod;
+
                 if (calculateMethod == null)
                 {
                     AutoTraderHelpers.PrintDebugMessage("WarsailsHelper: CalculateInventoryCapacity method not found");
@@ -99,8 +135,8 @@ namespace AutoTrader.Warsails
                     return 0;
                 }
 
-                // Get the ResultNumber property from the result
-                var resultNumberProperty = result.GetType().GetProperty("ResultNumber");
+                // Get the ResultNumber property from the result (cached by result type)
+                var resultNumberProperty = GetResultNumberProperty(result);
                 if (resultNumberProperty == null)
                 {
                     AutoTraderHelpers.PrintDebugMessage("WarsailsHelper: ResultNumber property not found");
@@ -110,7 +146,11 @@ namespace AutoTrader.Warsails
                 var resultNumber = resultNumberProperty.GetValue(result);
                 int capacity = (int)Convert.ToSingle(resultNumber);
                 
-                AutoTraderHelpers.PrintDebugMessage($"WarsailsHelper: Fleet cargo capacity = {capacity}");
+                if (capacity != _lastCapacity)
+                {
+                    AutoTraderHelpers.PrintDebugMessage($"WarsailsHelper: Fleet cargo capacity = {capacity}");
+                    _lastCapacity = capacity;
+                }
                 return capacity;
             }
             catch (Exception ex)
@@ -139,10 +179,15 @@ namespace AutoTrader.Warsails
                     return 0;
                 }
 
-                // Get the CalculateTotalWeightCarried method
-                var calculateMethod = modelType.GetMethod("CalculateTotalWeightCarried", 
-                    BindingFlags.Public | BindingFlags.Instance);
-                
+                // Get the CalculateTotalWeightCarried method (cached)
+                if (_cachedWeightMethod == null)
+                {
+                    _cachedWeightMethod = modelType
+                        .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                        .FirstOrDefault(m => m.Name == "CalculateTotalWeightCarried" && m.GetParameters().Length == 3);
+                }
+                var calculateMethod = _cachedWeightMethod;
+
                 if (calculateMethod == null)
                 {
                     AutoTraderHelpers.PrintDebugMessage("WarsailsHelper: CalculateTotalWeightCarried method not found");
@@ -159,7 +204,7 @@ namespace AutoTrader.Warsails
                     return 0;
                 }
 
-                var resultNumberProperty = result.GetType().GetProperty("ResultNumber");
+                var resultNumberProperty = GetResultNumberProperty(result);
                 if (resultNumberProperty == null)
                 {
                     AutoTraderHelpers.PrintDebugMessage("WarsailsHelper: ResultNumber property not found");
@@ -169,7 +214,16 @@ namespace AutoTrader.Warsails
                 var resultNumber = resultNumberProperty.GetValue(result);
                 float totalWeight = Convert.ToSingle(resultNumber);
                 
-                AutoTraderHelpers.PrintDebugMessage($"WarsailsHelper: Fleet total weight carried = {totalWeight}");
+                if (!float.IsNaN(_lastWeight) && Math.Abs(totalWeight - _lastWeight) > 0.01f)
+                {
+                    AutoTraderHelpers.PrintDebugMessage($"WarsailsHelper: Fleet total weight carried = {totalWeight}");
+                    _lastWeight = totalWeight;
+                }
+                else if (float.IsNaN(_lastWeight))
+                {
+                    AutoTraderHelpers.PrintDebugMessage($"WarsailsHelper: Fleet total weight carried = {totalWeight}");
+                    _lastWeight = totalWeight;
+                }
                 return totalWeight;
             }
             catch (Exception ex)

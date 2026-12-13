@@ -8,7 +8,7 @@
 
 | 模块 | 目录 | 说明 |
 | --- | --- | --- |
-| 城镇服务扩展（Town Services Extended） | [`Modules/YourMod`](Modules/YourMod/README.md) | 在原版城镇菜单注入商业街服务：银行、粮仓、诊所、招聘、工坊保护、任务面板 |
+| 城镇综合服务（Town Comprehensive Services） | [`Modules/TownComprehensiveServices`](Modules/TownComprehensiveServices/README.md) | 在原版城镇菜单注入商业街服务：银行、粮仓、诊所、招聘、工坊保护、任务面板 |
 | 光照时间锁定（Light Time Lock） | [`Modules/AlwaysDaylight`](Modules/AlwaysDaylight/README.md) | 锁定大地图与任务场景的画面时刻，真实战役时间照常流逝 |
 | 自动交易 Pro（Auto Trade Pro） | [`Modules/AutoTradePro`](Modules/AutoTradePro/README.md) | 城镇/村庄/商队/港口自动交易，支持价格 AI 与 MCM 设置 |
 
@@ -19,7 +19,7 @@
 ```text
 .
 ├── Modules/                 # Mod 源码与模块文档
-│   ├── YourMod/             # 城镇服务扩展（内部 Id 仍为 YourMod）
+│   ├── TownComprehensiveServices/             # 城镇综合服务
 │   ├── AlwaysDaylight/      # 光照时间锁定
 │   └── AutoTradePro/        # 自动交易 Pro
 ├── docs/                    # 仓库级分析与预览文档
@@ -36,7 +36,7 @@
 需要 .NET SDK，并具备 .NET Framework 4.7.2 引用程序集；构建时通常需要指定 Bannerlord 游戏目录。
 
 ```bash
-dotnet build Modules/YourMod/YourMod.csproj -c Release
+dotnet build Modules/TownComprehensiveServices/TownComprehensiveServices.csproj -c Release
 dotnet build Modules/AlwaysDaylight/src/AlwaysDaylight.csproj -c Release
 dotnet build Modules/AutoTradePro/src/AutoTradePro.csproj -c Release
 ```
@@ -56,11 +56,16 @@ dotnet build Modules/AutoTradePro/src/AutoTradePro.csproj -c Release
 
 ## 命名说明
 
-仓库名和项目名称与游戏内部标识不同：
+城镇综合服务已完成全局改名：
 
-- 城镇服务扩展在启动器中显示为 **Town Services Extended / 城镇服务扩展**；
-- 但模块 Id、文件夹、程序集、MCM 设置目录仍故意保留为 `YourMod`；
-- 这是为了兼容旧存档和已有 MCM 设置，不要为了“看起来统一”而修改它们。
+- 启动器显示名：**Town Comprehensive Services / 城镇综合服务**
+- 模块 Id / 文件夹 / 程序集：`TownComprehensiveServices`
+- C# 命名空间：`TownComprehensiveServices.*`
+- MCM 设置目录：`Global/TownComprehensiveServices/`
+
+注意：旧版本使用 `YourMod` 作为内部标识，旧存档和已有 MCM 配置不会自动迁移；升级后需要在启动器中重新启用模块，并重新配置 MCM。
+
+移除安全性：士兵经验和已接任务保存在原版存档数据中，移除 Mod 后仍然保留；银行存款、贷款、工坊保护模式和 MCM 配置属于 Mod 数据，移除后不可用。详见 `Modules/TownComprehensiveServices/README.md`。
 
 ## 排障资料
 

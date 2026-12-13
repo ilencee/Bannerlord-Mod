@@ -271,7 +271,8 @@ namespace AlwaysDaylight.Patches
         {
             // v0.5：时钟只由总开关和 ShowClock 控制，不再跟随覆盖范围。
             // 关掉「战役覆盖开关」（只锁大地图）时时钟也应继续显示真实/锁定时刻。
-            return DaylightRuntime.ModEnabled && DaylightRuntime.ShowClock;
+            if (!DaylightRuntime.ModEnabled || !DaylightRuntime.ShowClock) { return false; }
+            return DaylightRuntime.ClockShowReal || DaylightRuntime.ClockShowVisual;
         }
 
         /// <summary>

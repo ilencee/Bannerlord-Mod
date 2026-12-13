@@ -20,10 +20,26 @@ namespace AutoTrader
     /// </summary>
     public static class CaravanSupply
     {
+        // 全游戏物品表只遍历一次：GetObjectTypeList<ItemObject>() 有数千项，
+        // 每进一次城镇、每支商队都扫一遍太浪费。
+        private static List<ItemObject> _foodItems;
+
+        private static List<ItemObject> GetFoodItems()
+        {
+            if (_foodItems != null) { return _foodItems; }
+            _foodItems = new List<ItemObject>();
+            if (MBObjectManager.Instance == null) { return _foodItems; }
+            foreach (ItemObject item in MBObjectManager.Instance.GetObjectTypeList<ItemObject>())
+            {
+                if (item != null && item.IsFood) { _foodItems.Add(item); }
+            }
+            return _foodItems;
+        }
+
         /// <summary>为当前城镇里玩家自己的商队补食物。返回补给的商队数量。</summary>
         public static int SupplyOwnCaravansAtCurrentSettlement()
         {
-            if (!AutoTradeSettings.Instance.SupplyOwnCaravans)
+            if (!AutoTradeSettings.SafeInstance.SupplyOwnCaravans)
                 return 0;
 
             Settlement settlement = Settlement.CurrentSettlement;
@@ -49,10 +65,11 @@ namespace AutoTrader
 
             int supplied = 0;
             int totalCost = 0;
+            int budget = Hero.MainHero == null ? 0 : Hero.MainHero.Gold;
             foreach (MobileParty caravan in ownCaravans)
             {
                 int cost;
-                if (SupplyOneCaravan(settlement.Town, caravan, out cost))
+                if (SupplyOneCaravan(settlement.Town, caravan, ref budget, out cost))
                 {
                     supplied++;
                     totalCost += cost;
@@ -63,7 +80,7 @@ namespace AutoTrader
             return supplied;
         }
 
-        private static bool SupplyOneCaravan(Town town, MobileParty caravan, out int totalCost)
+        private static bool SupplyOneCaravan(Town town, MobileParty caravan, ref int budget, out int totalCost)
         {
             totalCost = 0;
             try
@@ -82,33 +99,40 @@ namespace AutoTrader
                     InventoryScreenHelper.InventoryMode.Trade,
                     null, null, null);
                 // listener 代表对方（城镇）的金币；玩家金币由 InventoryLogic 内部处理
-                logic.SetInventoryListener(new TownInventoryListener(town));
+                logic.SetInventoryListener(new AutoTraderLogicConnector.TownInventoryListener(town));
                 logic.TotalAmountChange = _ => { };
 
-                int keptFood = AutoTradeSettings.Instance.KeepConsumablesMinValue;
+                int keptFood = AutoTradeSettings.SafeInstance.KeepConsumablesMinValue;
                 int bought = 0;
-                foreach (ItemObject item in MBObjectManager.Instance.GetObjectTypeList<ItemObject>())
+                // 预算在所有商队之间累计扣减，避免前几支花光金币后后续 DoneLogic 整单失败。
+                foreach (ItemObject item in GetFoodItems())
                 {
-                    if (item == null || !item.IsFood)
-                        continue;
                     int own = caravanRoster.GetItemNumber(item);
-                    if (own >= keptFood)
+                    int need = keptFood - own;
+                    if (need <= 0)
                         continue;
                     int stock = Settlement.CurrentSettlement.ItemRoster.GetItemNumber(item);
                     if (stock <= 0)
                         continue;
 
-                    var element = new ItemRosterElement(item, 1);
-                    int price = logic.GetCostOfItemRosterElement(element, InventoryLogic.InventorySide.OtherInventory);
-                    if (price > Hero.MainHero.Gold)
-                        continue;
-
-                    TransferCommand cmd = TransferCommand.Transfer(1,
-                        InventoryLogic.InventorySide.OtherInventory,
-                        InventoryLogic.InventorySide.PlayerInventory,
-                        element, EquipmentIndex.None, EquipmentIndex.None, CharacterObject.PlayerCharacter);
-                    logic.AddTransferCommand(cmd);
-                    bought++;
+                    int qty = System.Math.Min(need, stock);
+                    while (qty > 0)
+                    {
+                        var element = new ItemRosterElement(item, qty);
+                        int price = logic.GetCostOfItemRosterElement(element, InventoryLogic.InventorySide.OtherInventory);
+                        if (price <= budget)
+                        {
+                            TransferCommand cmd = TransferCommand.Transfer(qty,
+                                InventoryLogic.InventorySide.OtherInventory,
+                                InventoryLogic.InventorySide.PlayerInventory,
+                                element, EquipmentIndex.None, EquipmentIndex.None, CharacterObject.PlayerCharacter);
+                            logic.AddTransferCommand(cmd);
+                            budget -= price;
+                            bought += qty;
+                            break;
+                        }
+                        qty--;
+                    }
                 }
 
                 if (bought == 0)
@@ -128,43 +152,9 @@ namespace AutoTrader
             }
             catch (System.Exception e)
             {
+                AutoTraderHelpers.PrintException("CaravanSupply.SupplyOneCaravan", e);
                 AutoTraderHelpers.PrintMessage("商队补给异常（" + caravan.Name + "）：" + e.Message);
                 return false;
-            }
-        }
-
-        /// <summary>对方（城镇）的金币监听器，与 Redux 的 TownInventoryListener 一致。</summary>
-        private class TownInventoryListener : InventoryListener
-        {
-            private readonly Town _town;
-
-            public TownInventoryListener(Town town)
-            {
-                _town = town;
-            }
-
-            public override int GetGold()
-            {
-                return _town.Gold;
-            }
-
-            public override void SetGold(int gold)
-            {
-                _town.ChangeGold(gold - _town.Gold);
-            }
-
-            public override PartyBase GetOppositeParty()
-            {
-                return _town.Owner;
-            }
-
-            public override TextObject GetTraderName()
-            {
-                return _town.Owner.Name;
-            }
-
-            public override void OnTransaction()
-            {
             }
         }
     }

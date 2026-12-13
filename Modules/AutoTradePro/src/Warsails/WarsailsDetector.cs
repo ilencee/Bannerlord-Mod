@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -7,77 +8,101 @@ namespace AutoTrader.Warsails
 {
     /// <summary>
     /// Detects at runtime whether the Warsails DLC (NavalDLC) is available.
-    /// This allows the mod to automatically enable fleet capacity features when the DLC is present.
+    /// Failures are retried because non-standard Steam library layouts are common.
     /// </summary>
     public static class WarsailsDetector
     {
+        private const long RetryIntervalTicks = TimeSpan.TicksPerSecond * 30L;
         private static bool? _isWarsailsDLCAvailable = null;
+        private static long _lastFailureTicks;
         private static Assembly _warsailsDLCAssembly = null;
 
         /// <summary>
-        /// Checks if the NavalDLC.dll file exists and can be loaded.
+        /// Checks if NavalDLC is loaded or can be found in common installation layouts.
         /// </summary>
         public static bool IsWarsailsDLCAvailable()
         {
-            // We cache the result to avoid repeated checks
-            if (_isWarsailsDLCAvailable.HasValue)
+            if (_isWarsailsDLCAvailable == true) { return true; }
+            if (_isWarsailsDLCAvailable == false)
             {
-                return _isWarsailsDLCAvailable.Value;
+                long now = DateTime.UtcNow.Ticks;
+                if (_lastFailureTicks > 0L && now - _lastFailureTicks < RetryIntervalTicks) { return false; }
             }
 
             try
             {
-                // First check if NavalDLC is already loaded
                 var navalDLCAssembly = AppDomain.CurrentDomain.GetAssemblies()
-                    .Where(assembly => assembly.GetName().Name == "NavalDLC")
-                    .FirstOrDefault();
+                    .FirstOrDefault(assembly => string.Equals(assembly.GetName().Name, "NavalDLC", StringComparison.OrdinalIgnoreCase));
 
                 if (navalDLCAssembly != null)
                 {
                     _warsailsDLCAssembly = navalDLCAssembly;
                     _isWarsailsDLCAvailable = true;
-                    AutoTraderHelpers.PrintDebugMessage("WarsailsDetector: Warsails DLC (NavalDLC) assembly already loaded");
+                    AutoTraderHelpers.PrintDebugMessage("WarsailsDetector: NavalDLC assembly already loaded");
                     return true;
                 }
 
-                // Try to find NavalDLC.dll file
-                // Get the Bannerlord modules path from the game's base directory
-                string gameDir = AppDomain.CurrentDomain.BaseDirectory;
-                string navalDLCPath = Path.Combine(gameDir, "..", "..", "Modules", "NavalDLC", "bin", "Win64_Shipping_Client", "NavalDLC.dll");
-                navalDLCPath = Path.GetFullPath(navalDLCPath);
-
-                if (File.Exists(navalDLCPath))
+                foreach (string candidate in GetCandidatePaths())
                 {
-                    AutoTraderHelpers.PrintDebugMessage($"WarsailsDetector: Warsails DLC (NavalDLC.dll) found at {navalDLCPath}");
-                    
-                    // Try to load the assembly
+                    if (!File.Exists(candidate)) { continue; }
+
                     try
                     {
-                        _warsailsDLCAssembly = Assembly.LoadFrom(navalDLCPath);
+                        _warsailsDLCAssembly = Assembly.LoadFrom(candidate);
                         _isWarsailsDLCAvailable = true;
-                        AutoTraderHelpers.PrintDebugMessage("WarsailsDetector: Warsails DLC assembly loaded successfully");
+                        AutoTraderHelpers.PrintDebugMessage("WarsailsDetector: NavalDLC loaded from " + candidate);
                         return true;
                     }
                     catch (Exception loadEx)
                     {
-                        AutoTraderHelpers.PrintDebugMessage($"WarsailsDetector: Failed to load Warsails DLC assembly: {loadEx.Message}");
-                        _isWarsailsDLCAvailable = false;
-                        return false;
+                        AutoTraderHelpers.PrintException("WarsailsDetector.LoadFrom", loadEx);
                     }
                 }
-                else
-                {
-                    AutoTraderHelpers.PrintDebugMessage($"WarsailsDetector: Warsails DLC (NavalDLC.dll) not found at {navalDLCPath}");
-                    _isWarsailsDLCAvailable = false;
-                    return false;
-                }
+
+                AutoTraderHelpers.PrintDebugMessage("WarsailsDetector: NavalDLC.dll not found in known paths");
+                MarkFailure();
+                return false;
             }
             catch (Exception ex)
             {
-                AutoTraderHelpers.PrintDebugMessage($"WarsailsDetector: Error checking Warsails DLC: {ex.Message}");
-                _isWarsailsDLCAvailable = false;
+                AutoTraderHelpers.PrintException("WarsailsDetector.Detect", ex);
+                MarkFailure();
                 return false;
             }
+        }
+
+        private static void MarkFailure()
+        {
+            _isWarsailsDLCAvailable = false;
+            _warsailsDLCAssembly = null;
+            _lastFailureTicks = DateTime.UtcNow.Ticks;
+        }
+
+        private static IEnumerable<string> GetCandidatePaths()
+        {
+            string relative = Path.Combine("Modules", "NavalDLC", "bin", "Win64_Shipping_Client", "NavalDLC.dll");
+            var candidates = new List<string>
+            {
+                Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", relative)),
+                Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", relative))
+            };
+
+            string envGameDir = Environment.GetEnvironmentVariable("BANNERLORD_GAME_DIR");
+            if (!string.IsNullOrWhiteSpace(envGameDir))
+            {
+                candidates.Add(Path.GetFullPath(Path.Combine(envGameDir, relative)));
+            }
+
+            string modulesDir = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "Modules"));
+            if (Directory.Exists(modulesDir))
+            {
+                foreach (string dir in Directory.GetDirectories(modulesDir, "NavalDLC", SearchOption.TopDirectoryOnly))
+                {
+                    candidates.Add(Path.Combine(dir, "bin", "Win64_Shipping_Client", "NavalDLC.dll"));
+                }
+            }
+
+            return candidates.Distinct(StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -87,8 +112,7 @@ namespace AutoTrader.Warsails
         {
             if (_warsailsDLCAssembly == null)
             {
-                // This will try to load it
-                IsWarsailsDLCAvailable(); 
+                IsWarsailsDLCAvailable();
             }
             return _warsailsDLCAssembly;
         }

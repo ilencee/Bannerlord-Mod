@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 
-// 直接对编译产物 YourMod.dll 做反射验证，不复制一份算法来"自证"。
+// 直接对编译产物 TownComprehensiveServices.dll 做反射验证，不复制一份算法来"自证"。
 // 目标：
 //  1) GetInstallmentParts 用「剩余本金」而不是「原始本金」；
 //  2) 逐期摊还后总还款额 = 本金 + 合理利息（1000/3 期@10% 应约 1200，而不是 2078）；
@@ -14,10 +14,10 @@ internal static class Program
     {
         string dll = args.Length > 0
             ? args[0]
-            : @"C:\Users\86249\Desktop\骑砍2\Modules\YourMod\bin\Win64_Shipping_Client\YourMod.dll";
+            : @"C:\Users\86249\Desktop\骑砍2\Modules\TownComprehensiveServices\bin\Win64_Shipping_Client\TownComprehensiveServices.dll";
 
         Assembly asm = Assembly.LoadFrom(dll);
-        Type loanService = asm.GetType("YourMod.Services.LoanService", true);
+        Type loanService = asm.GetType("TownComprehensiveServices.Services.LoanService", true);
         Type loanRec = loanService.GetNestedType("LoanRec", BindingFlags.NonPublic);
         if (loanRec == null) { Console.WriteLine("FAIL: 找不到 LoanRec"); return 2; }
 

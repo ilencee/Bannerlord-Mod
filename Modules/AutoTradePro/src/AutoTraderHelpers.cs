@@ -33,26 +33,39 @@ namespace AutoTrader
         /// <summary>只写日志文件，不弹游戏消息、不读任何配置，用于启动期诊断。</summary>
         public static void PrintRawLog(string message)
         {
-            try
-            {
-                FileHelper.AppendLineToFileString(debugLogFilePath, message);
-            }
-            catch { }
+            TryAppendLine(message);
+        }
+
+        public static void PrintException(string context, Exception exception)
+        {
+            TryAppendLine("[" + context + "] " + (exception == null ? "unknown error" : exception.ToString()));
         }
 
         public static void PrintMessage(string message)
         {
-            InformationManager.DisplayMessage(new InformationMessage(message, Color.FromUint(16753958U)));
-            FileHelper.AppendLineToFileString(debugLogFilePath, message);
+            try
+            {
+                InformationManager.DisplayMessage(new InformationMessage(message, Color.FromUint(16753958U)));
+            }
+            catch { }
+            TryAppendLine(message);
         }
 
         public static void PrintDebugMessage(string message)
         {
             if (AutoTraderConfig.DebugMode)
             {
+                TryAppendLine(message);
+            }
+        }
+
+        private static void TryAppendLine(string message)
+        {
+            try
+            {
                 FileHelper.AppendLineToFileString(debugLogFilePath, message);
             }
-                
+            catch { }
         }
 
         public static bool IsArmor(ItemObject itemObject)

@@ -15,6 +15,7 @@ namespace AutoTrader
 		private GauntletLayer _gauntletLayer;
 		private AutoTraderMenuViewModel _viewModel;
 		private AutoTraderState _autoTraderState;
+		private GauntletMovieIdentifier _movieId;
 
 		public AutoTradeMenuGauntletScreen(AutoTraderState autoTraderState)
 		{
@@ -43,7 +44,7 @@ namespace AutoTrader
 			this._gauntletLayer.InputRestrictions.SetInputRestrictions(true, InputUsageMask.All);
 			this._gauntletLayer.Input.RegisterHotKeyCategory(HotKeyManager.GetCategory("GenericCampaignPanelsGameKeyCategory"));
 			this._gauntletLayer.IsFocusLayer = true;
-			this._gauntletLayer.LoadMovie("AutoTraderConfigScreen", this._viewModel);
+			this._movieId = this._gauntletLayer.LoadMovie("AutoTraderConfigScreen", this._viewModel);
 
 			base.AddLayer(this._gauntletLayer);
 			// Keyboard focus, so the number and name boxes receive typing
@@ -58,9 +59,18 @@ namespace AutoTrader
 		void IGameStateListener.OnDeactivate()
 		{
 			base.OnDeactivate();
-			base.RemoveLayer(this._gauntletLayer);
-			this._gauntletLayer.IsFocusLayer = false;
-			ScreenManager.TryLoseFocus(this._gauntletLayer);
+			if (this._gauntletLayer != null)
+			{
+				this._gauntletLayer.IsFocusLayer = false;
+				ScreenManager.TryLoseFocus(this._gauntletLayer);
+				// 显式释放 movie：只 RemoveLayer 会让 widget 树滞留在内存里。
+				if (this._movieId != null)
+				{
+					try { this._gauntletLayer.ReleaseMovie(this._movieId); } catch (System.Exception) { }
+					this._movieId = null;
+				}
+				base.RemoveLayer(this._gauntletLayer);
+			}
 		}
 
 		void IGameStateListener.OnInitialize()
@@ -71,6 +81,7 @@ namespace AutoTrader
 		{
 			this._gauntletLayer = null;
 			this._viewModel = null;
+			this._movieId = null;
 		}
 	}
 }

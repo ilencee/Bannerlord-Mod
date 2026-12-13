@@ -12,10 +12,11 @@
 
 ## 依赖
 
-- Bannerlord.Harmony
 - Bannerlord.ButterLib
 - Bannerlord.MBOptionScreen 5.13.1
-- CargoHolds（可选，War Sails 港口货舱用）
+- CargoHolds（可选，War Sails 港口货舱用；会自动探测，探测失败会定期重试）
+
+当前实现没有 Harmony Patch，界面注入通过反射完成，因此不再强制要求 Bannerlord.Harmony。
 
 ## 功能
 
@@ -47,16 +48,18 @@
 2. 把本模块文件夹放到 `Mount & Blade II Bannerlord\Modules\AutoTradePro`
 3. 启动器启用 AutoTradePro，并确认前置 Mod 已启用
 4. 设置：游戏内 MCM 菜单 →「自动交易 Pro」
-5. 简体中文语言包已内置：`ModuleData\Languages\CNs\module_strings.xml`；若仍显示英文，请确认该文件存在并重启游戏
+5. 界面文本为原生简体中文；若仍显示英文，请确认已用最新构建产物覆盖游戏目录中的模块文件
 
 ## 编译
 
 ```bash
 cd src
-dotnet build AutoTradePro.csproj -c Release
+dotnet build AutoTradePro.csproj -c Release -p:BannerlordGameDir="<Bannerlord 安装目录>"
 ```
 
-产物在 `bin/Win64_Shipping_Client/`。可用 `-p:BannerlordGameDir="..."` 覆盖游戏目录。
+或先设置环境变量 `BANNERLORD_GAME_DIR`。构建不再内置固定 `G:\...` 路径。产物在 `bin/Win64_Shipping_Client/`。
+
+`src/GUI/` 与 `src/AutoTraderProfiles.cs` 是为兼容旧版本保留的未编译代码；设置界面完全由 MCM 提供，不要把这些文件当作当前生效实现。
 
 ## 补充优化的实现要点（返工后）
 
@@ -82,7 +85,7 @@ dotnet build AutoTradePro.csproj -c Release
 | 一键交易、Done 结算、Cancel 回滚 | **NOT RUN** |
 | 全自动档 1 / 档 2 / 定时 | **NOT RUN**（档 2 为实验性，风险最高） |
 | 商队补给、工坊原料、敌对/关系过滤 | **NOT RUN** |
-| 与 YourMod / 原 AutoTrader 共存 | **NOT RUN**（务必停用原 AutoTrader） |
+| 与 TownComprehensiveServices / 原 AutoTrader 共存 | **NOT RUN**（务必停用原 AutoTrader） |
 | 存档保存/重载、设置保留 | **NOT RUN** |
 
 ## 回滚

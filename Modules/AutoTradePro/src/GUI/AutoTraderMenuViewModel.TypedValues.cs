@@ -111,7 +111,7 @@ namespace AutoTrader
 			if (word.Length == 0)
 				return false;
 
-			if (input.MaxIsUnlimited && (IsWord(word, "Inf") || IsWord(word, this.InfText) || IsWord(word, "All") || IsWord(word, new TextObject("{=ATAll}All", null).ToString())))
+			if (input.MaxIsUnlimited && (IsWord(word, "Inf") || IsWord(word, this.InfText) || IsWord(word, "All") || IsWord(word, new TextObject("{=ATAll}全部", null).ToString())))
 			{
 				sliderValue = input.Max();
 				return true;
@@ -148,7 +148,7 @@ namespace AutoTrader
 		private string GetKeepGrainsMaxAsString()
 		{
 			if (this.KeepGrainsMaxValue >= AutoTraderConfig.MaxKeepGrainsValue)
-				return new TextObject("{=ATAll}All", null).ToString();
+				return new TextObject("{=ATAll}全部", null).ToString();
 			return this.KeepGrainsMaxValue.ToString();
 		}
 

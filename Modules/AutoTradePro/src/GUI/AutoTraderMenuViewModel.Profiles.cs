@@ -34,14 +34,14 @@ namespace AutoTrader
 
 		private void InitializeProfiles()
 		{
-			this._profilesText = new TextObject("{=ATHeaderProfiles}Profiles", null).ToString();
-			this._profileNameHintText = new TextObject("{=ATProfileNameHint}Profile name", null).ToString();
-			this._profileSaveText = new TextObject("{=ATProfileSave}Save", null).ToString();
-			this._profileDeleteText = new TextObject("{=ATProfileDelete}Delete", null).ToString();
-			this._noProfilesText = new TextObject("{=ATNoProfiles}Type a name and press Save to keep the settings on screen as a profile.", null).ToString();
-			this._typedValuesHintText = new TextObject("{=ATTypedValuesHint}Click a number next to a slider to type a value, then press Enter or click elsewhere.", null).ToString();
+			this._profilesText = new TextObject("{=ATHeaderProfiles}配置方案", null).ToString();
+			this._profileNameHintText = new TextObject("{=ATProfileNameHint}方案名称", null).ToString();
+			this._profileSaveText = new TextObject("{=ATProfileSave}保存", null).ToString();
+			this._profileDeleteText = new TextObject("{=ATProfileDelete}删除", null).ToString();
+			this._noProfilesText = new TextObject("{=ATNoProfiles}输入名称并点击“保存”，即可把当前设置保存为方案。", null).ToString();
+			this._typedValuesHintText = new TextObject("{=ATTypedValuesHint}点击滑块旁的数字输入数值，然后按 Enter 或点击其他地方确认。", null).ToString();
 
-			this._chooseProfileText = new TextObject("{=ATChooseProfile}Choose a profile", null).ToString();
+			this._chooseProfileText = new TextObject("{=ATChooseProfile}选择一个方案", null).ToString();
 
 			this._profileSelector = new SelectorVM<SelectorItemVM>(0, this.OnProfileSelected);
 			this.RefreshProfileList();
@@ -187,7 +187,7 @@ namespace AutoTrader
 			Dictionary<string, string> settings = AutoTraderProfiles.Load(name);
 			if (settings == null)
 			{
-				AutoTraderHelpers.PrintMessage(new TextObject("{=ATProfileLoadFailed}Couldn't read the profile \"{NAME}\".", null).SetTextVariable("NAME", name).ToString());
+				AutoTraderHelpers.PrintMessage(new TextObject("{=ATProfileLoadFailed}无法读取方案“{NAME}”。", null).SetTextVariable("NAME", name).ToString());
 				this.RefreshProfileList();
 				return;
 			}
@@ -214,7 +214,7 @@ namespace AutoTrader
 			string name = AutoTraderProfiles.CleanName(this._profileName);
 			if (name.Length == 0)
 			{
-				AutoTraderHelpers.PrintMessage(new TextObject("{=ATProfileNoName}Type a name for the profile first.", null).ToString());
+				AutoTraderHelpers.PrintMessage(new TextObject("{=ATProfileNoName}请先输入方案名称。", null).ToString());
 				return;
 			}
 
@@ -222,8 +222,8 @@ namespace AutoTrader
 			if (existing != null)
 			{
 				this.Confirm(
-					new TextObject("{=ATProfileOverwriteTitle}Overwrite profile", null).ToString(),
-					new TextObject("{=ATProfileOverwrite}Replace the profile \"{NAME}\" with the settings on screen?", null).SetTextVariable("NAME", existing).ToString(),
+					new TextObject("{=ATProfileOverwriteTitle}覆盖方案", null).ToString(),
+					new TextObject("{=ATProfileOverwrite}用当前设置替换方案“{NAME}”？", null).SetTextVariable("NAME", existing).ToString(),
 					() => this.SaveProfile(existing));
 			}
 			else
@@ -237,11 +237,11 @@ namespace AutoTrader
 			try
 			{
 				AutoTraderProfiles.Save(name, this.ProfileSettings.Select(s => new KeyValuePair<string, string>(s.Key, s.Get())));
-				AutoTraderHelpers.PrintMessage(new TextObject("{=ATProfileSaved}Profile \"{NAME}\" saved.", null).SetTextVariable("NAME", name).ToString());
+				AutoTraderHelpers.PrintMessage(new TextObject("{=ATProfileSaved}方案“{NAME}”已保存。", null).SetTextVariable("NAME", name).ToString());
 			}
 			catch (Exception e)
 			{
-				AutoTraderHelpers.PrintMessage(new TextObject("{=ATProfileSaveFailed}Couldn't save the profile \"{NAME}\".", null).SetTextVariable("NAME", name).ToString() + " " + e.Message);
+				AutoTraderHelpers.PrintMessage(new TextObject("{=ATProfileSaveFailed}无法保存方案“{NAME}”。", null).SetTextVariable("NAME", name).ToString() + " " + e.Message);
 			}
 
 			this.ProfileName = name;
@@ -254,19 +254,19 @@ namespace AutoTrader
 			string existing = AutoTraderProfiles.GetProfileNames().FirstOrDefault(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase));
 			if (existing == null)
 			{
-				AutoTraderHelpers.PrintMessage(new TextObject("{=ATProfileDeleteNone}Choose a profile, or type its name, to delete it.", null).ToString());
+				AutoTraderHelpers.PrintMessage(new TextObject("{=ATProfileDeleteNone}请选择一个方案，或输入其名称后再删除。", null).ToString());
 				return;
 			}
 
 			this.Confirm(
-				new TextObject("{=ATProfileDeleteTitle}Delete profile", null).ToString(),
-				new TextObject("{=ATProfileDeleteConfirm}Delete the profile \"{NAME}\"?", null).SetTextVariable("NAME", existing).ToString(),
+				new TextObject("{=ATProfileDeleteTitle}删除方案", null).ToString(),
+				new TextObject("{=ATProfileDeleteConfirm}删除方案“{NAME}”？", null).SetTextVariable("NAME", existing).ToString(),
 				() =>
 				{
 					try
 					{
 						AutoTraderProfiles.Delete(existing);
-						AutoTraderHelpers.PrintMessage(new TextObject("{=ATProfileDeleted}Profile \"{NAME}\" deleted.", null).SetTextVariable("NAME", existing).ToString());
+						AutoTraderHelpers.PrintMessage(new TextObject("{=ATProfileDeleted}方案“{NAME}”已删除。", null).SetTextVariable("NAME", existing).ToString());
 						this.ProfileName = "";
 					}
 					catch (Exception e)
@@ -280,8 +280,8 @@ namespace AutoTrader
 		private void Confirm(string title, string text, Action onYes)
 		{
 			InformationManager.ShowInquiry(new InquiryData(title, text, true, true,
-				new TextObject("{=ATYes}Yes", null).ToString(),
-				new TextObject("{=ATNo}No", null).ToString(),
+				new TextObject("{=ATYes}是", null).ToString(),
+				new TextObject("{=ATNo}否", null).ToString(),
 				onYes, null), false, false);
 		}
 

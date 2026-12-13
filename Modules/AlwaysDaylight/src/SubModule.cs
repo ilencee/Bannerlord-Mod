@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using TaleWorlds.CampaignSystem;
@@ -12,7 +13,9 @@ namespace AlwaysDaylight
     public sealed class SubModule : MBSubModuleBase
     {
         private const string HarmonyId = "AlwaysDaylight";
+        private static Harmony _harmony;
         private static bool _patched;
+        private static readonly List<string> _patchFailures = new List<string>();
 
         protected override void OnSubModuleLoad()
         {
@@ -62,12 +65,14 @@ namespace AlwaysDaylight
         protected override void OnGameStart(Game game, IGameStarter gameStarterObject)
         {
             base.OnGameStart(game, gameStarterObject);
+            if (!_patched) { ApplyPatches(); }
             Diagnostics.Heartbeat("Campaign started");
         }
 
         public override void OnMissionBehaviorInitialize(Mission mission)
         {
             base.OnMissionBehaviorInitialize(mission);
+            MissionRestart.RememberFieldBattleEnemy();
             Diagnostics.Heartbeat("Mission initialized: " +
                                   (mission == null ? "unknown" : mission.GetType().Name));
         }
@@ -80,6 +85,20 @@ namespace AlwaysDaylight
 
         protected override void OnSubModuleUnloaded()
         {
+            try
+            {
+                if (_harmony != null)
+                {
+                    _harmony.UnpatchAll(HarmonyId);
+                    _harmony = null;
+                }
+                _patched = false;
+                _patchFailures.Clear();
+            }
+            catch (Exception e)
+            {
+                Diagnostics.Error("SubModule.UnpatchAll", e);
+            }
             Diagnostics.Shutdown("SubModule unloaded");
             base.OnSubModuleUnloaded();
         }
@@ -90,15 +109,15 @@ namespace AlwaysDaylight
             {
                 return;
             }
-            _patched = true;
+            _patchFailures.Clear();
 
             try
             {
-                Harmony harmony = new Harmony(HarmonyId);
+                _harmony = new Harmony(HarmonyId);
 
                 // Mission scenes: battles, towns, villages, hideouts, sieges, etc.
                 SafePatch(
-                    harmony,
+                    _harmony,
                     typeof(TaleWorlds.Engine.Scene),
                     "set_TimeOfDay",
                     new[] { typeof(float) },
@@ -108,7 +127,7 @@ namespace AlwaysDaylight
                 // real campaign clock when the setting is on. Always install the patch
                 // and let it check the live flag, so toggling in-game works instantly.
                 SafePatch(
-                    harmony,
+                    _harmony,
                     typeof(TaleWorlds.Engine.Scene),
                     "get_IsDayTime",
                     Type.EmptyTypes,
@@ -122,7 +141,7 @@ namespace AlwaysDaylight
                 {
                     MethodInfo weatherPrefix = AccessTools.Method(
                         typeof(Patches.MapWeatherTimePatch), "Prefix");
-                    SafePatch(harmony, weatherType, "GetHourOfDay", Type.EmptyTypes, weatherPrefix);
+                    SafePatch(_harmony, weatherType, "GetHourOfDay", Type.EmptyTypes, weatherPrefix);
                 }
                 else
                 {
@@ -135,13 +154,13 @@ namespace AlwaysDaylight
                 // BattleTimeContext 保存原始时间并提供目标时间；CampaignTime.Now
                 // 与 GetHourOfDay 都读它，游戏自己按同一时刻烘焙全套 AtmosphereInfo。
                 SafePatch(
-                    harmony,
+                    _harmony,
                     typeof(CampaignTime),
                     "get_Now",
                     Type.EmptyTypes,
                     AccessTools.Method(typeof(Patches.VanillaEntryAtmospherePatch.NowPatch), "Prefix"));
                 SafePatchPrefixFinalizer(
-                    harmony,
+                    _harmony,
                     typeof(DefaultMapWeatherModel),
                     "GetAtmosphereModel",
                     new[] { typeof(CampaignVec2) },
@@ -150,7 +169,7 @@ namespace AlwaysDaylight
 
                 // v1.2.1：完整大气字段指纹（只写日志，不改光照逻辑）。
                 SafePatchPostfix(
-                    harmony,
+                    _harmony,
                     typeof(DefaultMapWeatherModel),
                     "GetAtmosphereModel",
                     new[] { typeof(CampaignVec2) },
@@ -166,8 +185,8 @@ namespace AlwaysDaylight
                         typeof(Patches.MapInfoClockPatch), "OnCreateItems");
                     MethodInfo refreshPostfix = AccessTools.Method(
                         typeof(Patches.MapInfoClockPatch), "OnRefresh");
-                    SafePatchPostfix(harmony, mapInfoType, "CreateItems", Type.EmptyTypes, createItemsPostfix);
-                    SafePatchPostfix(harmony, mapInfoType, "Refresh", Type.EmptyTypes, refreshPostfix);
+                    SafePatchPostfix(_harmony, mapInfoType, "CreateItems", Type.EmptyTypes, createItemsPostfix);
+                    SafePatchPostfix(_harmony, mapInfoType, "Refresh", Type.EmptyTypes, refreshPostfix);
                 }
                 else
                 {
@@ -180,8 +199,8 @@ namespace AlwaysDaylight
                 if (mapType != null)
                 {
                     MethodInfo mapPrefix = AccessTools.Method(typeof(Patches.MapColorGradePatch), "Prefix");
-                    SafePatch(harmony, mapType, "ApplyAtmosphere", new[] { typeof(bool) }, mapPrefix);
-                    SafePatch(harmony, mapType, "ApplyColorGrade", new[] { typeof(float) }, mapPrefix);
+                    SafePatch(_harmony, mapType, "ApplyAtmosphere", new[] { typeof(bool) }, mapPrefix);
+                    SafePatch(_harmony, mapType, "ApplyColorGrade", new[] { typeof(float) }, mapPrefix);
                 }
                 else
                 {
@@ -190,15 +209,27 @@ namespace AlwaysDaylight
                 }
 
                 // Independently confirm with Harmony that our prefixes are really installed.
-                Diagnostics.Verify(harmony,
+                Diagnostics.Verify(_harmony,
                     "set_TimeOfDay", "get_IsDayTime", "GetHourOfDay", "CreateItems", "Refresh",
                     "ApplyAtmosphere", "ApplyColorGrade");
 
+                string failures = string.Join("; ", _patchFailures);
+                Diagnostics.PatchResult("PatchSummary", _patchFailures.Count == 0, failures);
+                if (_patchFailures.Count > 0)
+                {
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        "Light Time Lock: some patches failed; check AlwaysDaylight.log."));
+                }
+                _patched = true;
                 Debug.Print("[AlwaysDaylight] Patches applied (map hour = " + DaylightRuntime.Hour + ", campaign hour = " + DaylightRuntime.CampaignHour + ").");
             }
             catch (Exception e)
             {
+                // Keep _patched=false so OnGameStart can retry once the game is ready.
+                Diagnostics.Error("AlwaysDaylight.ApplyPatches", e);
                 Debug.Print("[AlwaysDaylight] Patch failed: " + e);
+                InformationManager.DisplayMessage(new InformationMessage(
+                    "Light Time Lock: patch initialization failed; check AlwaysDaylight.log."));
             }
         }
 
@@ -221,6 +252,7 @@ namespace AlwaysDaylight
                 if (original == null)
                 {
                     string msg = "Method not found: " + label;
+                    RecordPatchFailure(label, msg);
                     Diagnostics.PatchResult(label, false, msg);
                     Debug.Print("[AlwaysDaylight] " + msg);
                     return;
@@ -231,6 +263,7 @@ namespace AlwaysDaylight
             }
             catch (Exception e)
             {
+                RecordPatchFailure(label, e.Message);
                 Diagnostics.PatchResult(label, false, e.Message);
                 Debug.Print("[AlwaysDaylight] Failed to patch " + methodName + ": " + e.Message);
             }
@@ -239,15 +272,33 @@ namespace AlwaysDaylight
         /// <summary>先走 Harmony 类型缓存，再遍历已加载程序集，兼容尚未加载的程序集。</summary>
         private static Type FindType(string fullName)
         {
+            string expectedAssembly = null;
+            const string taleWorldsPrefix = "TaleWorlds.";
+            if (fullName != null && fullName.StartsWith(taleWorldsPrefix, StringComparison.Ordinal))
+            {
+                int secondDot = fullName.IndexOf('.', taleWorldsPrefix.Length);
+                if (secondDot > 0)
+                {
+                    expectedAssembly = fullName.Substring(0, secondDot);
+                }
+            }
+
             Type type = AccessTools.TypeByName(fullName);
-            if (type != null) { return type; }
+            if (IsExpectedAssembly(type, expectedAssembly)) { return type; }
 
             foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
                 type = assembly.GetType(fullName, false);
-                if (type != null) { return type; }
+                if (IsExpectedAssembly(type, expectedAssembly)) { return type; }
             }
             return null;
+        }
+
+        private static bool IsExpectedAssembly(Type type, string expectedAssembly)
+        {
+            if (type == null) { return false; }
+            if (string.IsNullOrEmpty(expectedAssembly)) { return true; }
+            return string.Equals(type.Assembly.GetName().Name, expectedAssembly, StringComparison.OrdinalIgnoreCase);
         }
 
 
@@ -266,7 +317,9 @@ namespace AlwaysDaylight
                 MethodInfo original = AccessTools.Method(target, methodName, parameters);
                 if (original == null)
                 {
-                    Diagnostics.PatchResult(label, false, "Method not found: " + label);
+                    string msg = "Method not found: " + label;
+                    RecordPatchFailure(label, msg);
+                    Diagnostics.PatchResult(label, false, msg);
                     return;
                 }
                 harmony.Patch(original, prefix: new HarmonyMethod(prefix), finalizer: new HarmonyMethod(finalizer));
@@ -274,6 +327,7 @@ namespace AlwaysDaylight
             }
             catch (Exception e)
             {
+                RecordPatchFailure(label, e.Message);
                 Diagnostics.PatchResult(label, false, e.Message);
                 Debug.Print("[AlwaysDaylight] Failed to patch " + methodName + ": " + e.Message);
             }
@@ -298,6 +352,7 @@ namespace AlwaysDaylight
                 if (original == null)
                 {
                     string msg = "Method not found: " + label;
+                    RecordPatchFailure(label, msg);
                     Diagnostics.PatchResult(label, false, msg);
                     Debug.Print("[AlwaysDaylight] " + msg);
                     return;
@@ -308,8 +363,18 @@ namespace AlwaysDaylight
             }
             catch (Exception e)
             {
+                RecordPatchFailure(label, e.Message);
                 Diagnostics.PatchResult(label, false, e.Message);
                 Debug.Print("[AlwaysDaylight] Failed to patch " + methodName + ": " + e.Message);
+            }
+        }
+
+        private static void RecordPatchFailure(string label, string detail)
+        {
+            string entry = label + ": " + detail;
+            if (!_patchFailures.Contains(entry))
+            {
+                _patchFailures.Add(entry);
             }
         }
     }

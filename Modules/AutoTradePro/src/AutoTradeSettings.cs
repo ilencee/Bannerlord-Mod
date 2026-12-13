@@ -192,15 +192,50 @@ namespace AutoTrader
         [SettingPropertyGroup("物品类别")]
         public bool SellLivestockValue { get; set; } = true;
 
-        [SettingPropertyBool("卖出木炭与锭", Order = 60, RequireRestart = false)]
+        // 驮马（非骑乘马）与牲畜是两类贸易品，必须分开配置。
+        // 旧实现把 BuyHorses/SellHorses 直接映射到牲畜开关，导致 UI 上两个复选框互相覆盖。
+        [SettingPropertyBool("交易驮马", Order = 61, RequireRestart = false,
+            HintText = "买入驮马（非骑乘马）。默认关闭，避免占用队伍牲畜位。")]
+        [SettingPropertyGroup("物品类别")]
+        public bool BuyHorsesValue { get; set; } = false;
+
+        [SettingPropertyBool("卖出驮马", Order = 62, RequireRestart = false,
+            HintText = "允许卖出驮马。默认关闭，保留现有驮马用于运货。")]
+        [SettingPropertyGroup("物品类别")]
+        public bool SellHorsesValue { get; set; } = false;
+
+        private static AutoTradeSettings _fallback;
+
+        /// <summary>
+        /// MCM 尚未初始化（或加载失败）时返回一个可写的兜底实例，
+        /// 避免贸易/进城镇回调里直接解引用 Instance 造成 NRE。
+        /// </summary>
+        public static AutoTradeSettings SafeInstance
+        {
+            get
+            {
+                try
+                {
+                    AutoTradeSettings current = Instance;
+                    if (current != null) { return current; }
+                }
+                catch
+                {
+                    // MCM 未初始化时 Instance 可能抛异常，直接走兜底。
+                }
+                return _fallback ?? (_fallback = new AutoTradeSettings());
+            }
+        }
+
+        [SettingPropertyBool("卖出木炭与锭", Order = 63, RequireRestart = false)]
         [SettingPropertyGroup("物品类别")]
         public bool SellSmithingValue { get; set; } = true;
 
-        [SettingPropertyBool("保留可熔炼武器", Order = 61, RequireRestart = false)]
+        [SettingPropertyBool("保留可熔炼武器", Order = 64, RequireRestart = false)]
         [SettingPropertyGroup("物品类别")]
         public bool KeepSmeltingValue { get; set; } = true;
 
-        [SettingPropertyInteger("卖出武器护甲品阶", 0, 10, Order = 62, RequireRestart = false,
+        [SettingPropertyInteger("卖出武器护甲品阶", 0, 10, Order = 65, RequireRestart = false,
             HintText = "该品阶及以下的武器护甲自动卖。默认 2。")]
         [SettingPropertyGroup("物品类别")]
         public int WeaponsArmorTierValue { get; set; } = 2;

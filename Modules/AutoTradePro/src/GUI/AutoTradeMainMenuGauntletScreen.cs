@@ -8,6 +8,7 @@ namespace AutoTrader.GUI
     {
 		private GauntletLayer _gauntletLayer;
 		private AutoTraderMenuViewModel _viewModel;
+		private GauntletMovieIdentifier _movieId;
 
 		public AutoTradeMainMenuGauntletScreen()
 		{
@@ -20,7 +21,7 @@ namespace AutoTrader.GUI
 
 			// Add and configure layers
 			this._gauntletLayer = new GauntletLayer("GauntletLayer", 1, false);
-			this._gauntletLayer.LoadMovie("AutoTraderConfigScreen", this._viewModel);
+			this._movieId = this._gauntletLayer.LoadMovie("AutoTraderConfigScreen", this._viewModel);
 			this._gauntletLayer.InputRestrictions.SetInputRestrictions(true, InputUsageMask.All);
 
 			base.AddLayer(this._gauntletLayer);
@@ -30,10 +31,19 @@ namespace AutoTrader.GUI
 		{
 			// Cleanup
 			base.OnFinalize();
-			base.RemoveLayer(this._gauntletLayer);
+			if (this._gauntletLayer != null)
+			{
+				// 显式释放 movie：只 RemoveLayer 会让 widget 树滞留在内存里。
+				if (this._movieId != null)
+				{
+					try { this._gauntletLayer.ReleaseMovie(this._movieId); } catch (System.Exception) { }
+				}
+				base.RemoveLayer(this._gauntletLayer);
+			}
 
 			this._gauntletLayer = null;
 			this._viewModel = null;
+			this._movieId = null;
 		}
 	}
 }

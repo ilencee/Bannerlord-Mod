@@ -17,6 +17,13 @@ namespace AutoTrader
     {
         public const int MaxNameLength = 40;
 
+        private static readonly HashSet<string> WindowsReservedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "CON", "PRN", "AUX", "NUL",
+            "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+            "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+        };
+
         private static readonly PlatformDirectoryPath profilesPath = new PlatformDirectoryPath(EngineFilePaths.ConfigsPath.Type, EngineFilePaths.ConfigsPath.Path + "/AutoTraderProfiles/");
 
         /// <summary>
@@ -38,6 +45,9 @@ namespace AutoTrader
             string cleaned = sb.ToString().Trim().TrimEnd('.');
             if (cleaned.Length > MaxNameLength)
                 cleaned = cleaned.Substring(0, MaxNameLength).Trim();
+            string stem = cleaned.Split('.')[0];
+            if (WindowsReservedNames.Contains(stem))
+                cleaned = "_" + cleaned;
             return cleaned;
         }
 

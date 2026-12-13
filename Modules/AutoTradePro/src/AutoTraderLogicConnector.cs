@@ -1,4 +1,4 @@
-﻿using AutoTrader.Warsails;
+using AutoTrader.Warsails;
 using Helpers;
 using System;
 using System.Collections;
@@ -68,7 +68,13 @@ namespace AutoTrader
 
         public void SetCurrentElementById(int itemId)
         {
-            _currentItemRosterElement = GetItemRoster()[itemId];
+            ItemRoster roster = GetItemRoster();
+            if (roster == null || itemId < 0 || itemId >= roster.Count)
+            {
+                _currentItemRosterElement = default(ItemRosterElement);
+                return;
+            }
+            _currentItemRosterElement = roster[itemId];
             AutoTraderHelpers.PrintDebugMessage(" - Current Item: " + _currentItemRosterElement.EquipmentElement.Item.Name.ToString());
         }
 
@@ -230,20 +236,32 @@ namespace AutoTrader
         {
             if (_isCaravan)
             {
+                // 非对话入口（自动触发误判为商队）时 ConversationParty 为 null。
+                if (MobileParty.ConversationParty == null || MobileParty.ConversationParty.ItemRoster == null)
+                    return 0;
                 AutoTraderHelpers.PrintDebugMessage(" - MerchantItemRosterSize (Caravan): " + MobileParty.ConversationParty.ItemRoster.Count.ToString());
                 return MobileParty.ConversationParty.ItemRoster.Count;
             }
+            if (Settlement.CurrentSettlement == null || Settlement.CurrentSettlement.ItemRoster == null)
+                return 0;
             AutoTraderHelpers.PrintDebugMessage(" - MerchantItemRosterSize (Town): " + Settlement.CurrentSettlement.ItemRoster.Count.ToString());
             return Settlement.CurrentSettlement.ItemRoster.Count;
         }
+        // 锁列表在一次交易内不会变：缓存起来，避免 Sell 对每个物品都重建一次 List。
+        private List<string> _cachedLocks;
+
+        public void RefreshLockCache()
+        {
+            _cachedLocks = null;
+        }
+
         public List<string> GetLocks()
         {
-            var locksEnumerable = Campaign.Current.GetCampaignBehavior<IViewDataTracker>().GetInventoryLocks();
-            if (locksEnumerable != null)
-            {
-                return locksEnumerable.ToList<string>();
-            }
-            return new List<string>();
+            if (_cachedLocks != null) { return _cachedLocks; }
+            var tracker = Campaign.Current == null ? null : Campaign.Current.GetCampaignBehavior<IViewDataTracker>();
+            var locksEnumerable = tracker == null ? null : tracker.GetInventoryLocks();
+            _cachedLocks = locksEnumerable == null ? new List<string>() : locksEnumerable.ToList<string>();
+            return _cachedLocks;
         }
 
         public bool IsItemLocked()
@@ -259,6 +277,8 @@ namespace AutoTrader
         /// </summary>
         private static string GetElementKey(EquipmentElement equipmentElement)
         {
+            // default(ItemRosterElement) 的 Item 为 null（找不到条目时会被清空），这里必须兜底。
+            if (equipmentElement.Item == null) { return string.Empty; }
             var key = equipmentElement.Item.StringId;
             if (equipmentElement.ItemModifier != null)
             {
@@ -268,8 +288,10 @@ namespace AutoTrader
         }
         public bool IsItemTradeGood()
         {
-            AutoTraderHelpers.PrintDebugMessage(" - IsTradeGood: " + _currentItemRosterElement.EquipmentElement.Item.IsTradeGood.ToString());
-            return _currentItemRosterElement.EquipmentElement.Item.IsTradeGood;
+            ItemObject item = _currentItemRosterElement.EquipmentElement.Item;
+            if (item == null) { return false; }
+            AutoTraderHelpers.PrintDebugMessage(" - IsTradeGood: " + item.IsTradeGood.ToString());
+            return item.IsTradeGood;
         }
         public int GetItemAmount()
         {
@@ -280,41 +302,50 @@ namespace AutoTrader
             }
             catch (Exception e)
             {
-                AutoTraderHelpers.PrintMessage("GetItemAmount crashed: " + e.ToString());
+                AutoTraderHelpers.PrintMessage("获取物品数量异常：" + e.ToString());
                 return 0;
             }
         }
         public string GetItemName()
         {
-            AutoTraderHelpers.PrintDebugMessage(" - ItemName: " + _currentItemRosterElement.EquipmentElement.Item.Name.ToString());
-            return _currentItemRosterElement.EquipmentElement.Item.Name.ToString();
+            ItemObject item = _currentItemRosterElement.EquipmentElement.Item;
+            if (item == null) { return string.Empty; }
+            AutoTraderHelpers.PrintDebugMessage(" - ItemName: " + item.Name.ToString());
+            return item.Name.ToString();
         }
         public string GetItemId()
         {
-            AutoTraderHelpers.PrintDebugMessage(" - ItemId: " + _currentItemRosterElement.EquipmentElement.Item.StringId);
-            return _currentItemRosterElement.EquipmentElement.Item.StringId;
+            ItemObject item = _currentItemRosterElement.EquipmentElement.Item;
+            if (item == null) { return string.Empty; }
+            AutoTraderHelpers.PrintDebugMessage(" - ItemId: " + item.StringId);
+            return item.StringId;
         }
         public float GetItemWeight()
         {
-            AutoTraderHelpers.PrintDebugMessage(" - ItemWeight: " + _currentItemRosterElement.EquipmentElement.Item.Weight.ToString());
-            return _currentItemRosterElement.EquipmentElement.Item.Weight;
+            ItemObject item = _currentItemRosterElement.EquipmentElement.Item;
+            if (item == null) { return 0f; }
+            AutoTraderHelpers.PrintDebugMessage(" - ItemWeight: " + item.Weight.ToString());
+            return item.Weight;
         }
 
         public bool IsWeaponDesignEmpty()
         {
-            var result = _currentItemRosterElement.EquipmentElement.Item.WeaponDesign == null;
+            ItemObject item = _currentItemRosterElement.EquipmentElement.Item;
+            bool result = item == null || item.WeaponDesign == null;
             AutoTraderHelpers.PrintDebugMessage(" - IsWeaponDesignEmpty: " + result.ToString());
             return result;
         }
         public bool IsPackAnimal()
         {
-            var result = _currentItemRosterElement.EquipmentElement.Item.HorseComponent.IsPackAnimal;
+            ItemObject item = _currentItemRosterElement.EquipmentElement.Item;
+            bool result = item != null && item.HorseComponent != null && item.HorseComponent.IsPackAnimal;
             AutoTraderHelpers.PrintDebugMessage(" - IsPackAnimal: " + result.ToString());
             return result;
         }
         public bool IsItemGrain()
         {
-            var result = _currentItemRosterElement.EquipmentElement.Item == DefaultItems.Grain;
+            ItemObject item = _currentItemRosterElement.EquipmentElement.Item;
+            bool result = item == DefaultItems.Grain;
             AutoTraderHelpers.PrintDebugMessage(" - IsItemGrain: " + result.ToString());
             return result;
         }
@@ -352,13 +383,16 @@ namespace AutoTrader
                 }
             }
             else
-                merchantType = Settlement.CurrentSettlement.IsTown ? MerchantType.Town : MerchantType.Village;
+                merchantType = (Settlement.CurrentSettlement != null && Settlement.CurrentSettlement.IsTown)
+                    ? MerchantType.Town : MerchantType.Village;
             return merchantType;
         }
 
         public bool InitInventory()
         {
             RebuildFilteredTowns();
+            // 每次交易开始时刷新物品锁快照（锁列表在一次交易内不会变）。
+            RefreshLockCache();
             var merchantType = GetMerchantType();
             if (_useCargoHold)
             {
@@ -398,6 +432,7 @@ namespace AutoTrader
         /// </summary>
         public bool InitBackgroundInventory()
         {
+            RefreshLockCache();
             // Both rosters are only reachable while the fleet is docked at this town
             if (GetMerchantType() != MerchantType.Town || !CargoHoldsCompat.IsAvailable
                 || !CargoHoldsCompat.IsPlayerFleetDockedAt(Settlement.CurrentSettlement))
@@ -515,8 +550,8 @@ namespace AutoTrader
 
         private static string GetRosterName(bool cargoHold)
         {
-            return cargoHold ? new TextObject("{=ATCargoHold}Cargo hold", null).ToString()
-                : new TextObject("{=ATPartyInventory}Party inventory", null).ToString();
+            return cargoHold ? new TextObject("{=ATCargoHold}货舱", null).ToString()
+                : new TextObject("{=ATPartyInventory}队伍背包", null).ToString();
         }
 
         // The game's transaction tooltip, wrapped so it also lists the pending trade
@@ -646,7 +681,7 @@ namespace AutoTrader
         /// <summary>
         /// Gold source for a background trade with a town, like the game's own merchant listener.
         /// </summary>
-        private class TownInventoryListener : InventoryListener
+        internal sealed class TownInventoryListener : InventoryListener
         {
             private readonly Town _town;
 
@@ -732,6 +767,54 @@ namespace AutoTrader
             UpdatePendingTradeDisplay();
         }
 
+        private static FieldInfo _TownComprehensiveServicesModeField;
+        private static int _lastTownComprehensiveServicesScanMs;
+
+        /// <summary>
+        /// 城镇综合服务在捐赠模式下会用中央大字显示捐赠回报。Auto Trade 的后台挂单
+        /// 仍然要更新玩家金币，但不能把那行字抢回「你将获得/支付 X 金币」。
+        /// 这里只反射读取对方模块已有的公开静态状态，不编译期依赖 TownComprehensiveServices。
+        /// FieldInfo 只解析一次；若对方模块稍后才加载，则每秒最多重扫一次。
+        /// </summary>
+        private static bool IsDonateModeActive()
+        {
+            try
+            {
+                FieldInfo field = _TownComprehensiveServicesModeField;
+                if (field == null)
+                {
+                    int now = Environment.TickCount;
+                    if (_lastTownComprehensiveServicesScanMs != 0 && unchecked(now - _lastTownComprehensiveServicesScanMs) < 1000)
+                        return false;
+                    _lastTownComprehensiveServicesScanMs = now;
+
+                    foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        if (assembly.GetName().Name == null ||
+                            !assembly.GetName().Name.StartsWith("TownComprehensiveServices", StringComparison.OrdinalIgnoreCase))
+                            continue;
+
+                        Type stateType = assembly.GetType("TownComprehensiveServices.UI.TradeEnhanceState", false);
+                        field = stateType?.GetField("CurrentMode", BindingFlags.Public | BindingFlags.Static);
+                        if (field != null)
+                        {
+                            _TownComprehensiveServicesModeField = field;
+                            break;
+                        }
+                    }
+                    if (field == null) { return false; }
+                }
+
+                return field.GetValue(null) is int mode && mode == 1;
+            }
+            catch
+            {
+                _TownComprehensiveServicesModeField = null;
+                // 对方模块未安装或版本不匹配时，Auto Trade 保持原有行为。
+                return false;
+            }
+        }
+
         /// <summary>
         /// The trade screen only counts its own trade in "You will get/pay X" and in the player's gold.
         /// Adds the pending trade from the other roster, the way SPInventoryVM.OnTotalAmountChange builds them.
@@ -748,8 +831,19 @@ namespace AutoTrader
             // Negative: the player receives gold
             int total = logic.TotalAmount + _pendingBackgroundLogic.TotalAmount;
             int playerGold = Hero.MainHero.Gold - total;
+            bool donateMode = IsDonateModeActive();
             if (total == _shownTradeTotal && vm.TradeLbl == _shownTradeLbl && vm.RightInventoryOwnerGold == playerGold)
                 return;
+
+            if (donateMode)
+            {
+                // 捐赠预览归城镇综合服务；这里只同步金币。清空缓存标签，
+                // 切回售卖时下一帧会无条件重建金币文案。
+                vm.RightInventoryOwnerGold = playerGold;
+                _shownTradeTotal = total;
+                _shownTradeLbl = null;
+                return;
+            }
 
             // The merchant can't pay out more gold than it has
             int merchantGold = (logic.InventoryListener != null ? logic.InventoryListener.GetGold() : 0) + _pendingPayout;
@@ -814,13 +908,16 @@ namespace AutoTrader
             switch (merchantType)
             {
                 case MerchantType.Town:
-                    result = Settlement.CurrentSettlement.Town.Gold;
+                    if (Settlement.CurrentSettlement != null && Settlement.CurrentSettlement.Town != null)
+                        result = Settlement.CurrentSettlement.Town.Gold;
                     break;
                 case MerchantType.Village:
-                    result = Settlement.CurrentSettlement.Village.Gold;
+                    if (Settlement.CurrentSettlement != null && Settlement.CurrentSettlement.Village != null)
+                        result = Settlement.CurrentSettlement.Village.Gold;
                     break;
                 case MerchantType.Caravan:
-                    result = MobileParty.ConversationParty.PartyTradeGold;
+                    if (MobileParty.ConversationParty != null)
+                        result = MobileParty.ConversationParty.PartyTradeGold;
                     break;
             }
             AutoTraderHelpers.PrintDebugMessage(" - MerchantGold: " + result.ToString());
@@ -832,16 +929,16 @@ namespace AutoTrader
             if (_isBuying)
             {
                 if (GetMerchantType() == MerchantType.Caravan)
-                    return MobileParty.ConversationParty.ItemRoster;
-                return Settlement.CurrentSettlement.ItemRoster;
-                
-            } else
-                return GetPlayerRoster();
+                    return MobileParty.ConversationParty == null ? null : MobileParty.ConversationParty.ItemRoster;
+                return Settlement.CurrentSettlement == null ? null : Settlement.CurrentSettlement.ItemRoster;
+            }
+            return GetPlayerRoster();
         }
 
         public bool IsItemTierLowerThan(ItemObject.ItemTiers tier)
         {
-            var result = _currentItemRosterElement.EquipmentElement.Item.Tier < tier;
+            ItemObject item = _currentItemRosterElement.EquipmentElement.Item;
+            bool result = item != null && item.Tier < tier;
             AutoTraderHelpers.PrintDebugMessage(" - IsItemTierLowerThan: " + result.ToString());
             return result;
         }
@@ -870,16 +967,16 @@ namespace AutoTrader
             if (!_isBuying && IsItemLocked())
                 return true;
 
-            // Check if already bought / sold
-            if (doneItems != null && doneItems.Exists(x => x == itemRosterElement.EquipmentElement.Item.Name.ToString()))
+            // Check if already bought / sold（按 key 比较，同名不同品质不会互相误伤）
+            if (doneItems != null && doneItems.Exists(x => x == GetElementKey(itemRosterElement.EquipmentElement)))
                 return true;
 
             // Riding horses have their own buy/sell toggles
             if (AutoTraderHelpers.IsRidingHorse(itemObject))
                 return !(_isBuying ? AutoTraderConfig.BuyMountsValue : AutoTraderConfig.SellMountsValue);
 
-            // Exclude pack animals when buying for now
-            if (AutoTraderHelpers.IsHorse(itemObject) && _isBuying)
+            // 驮马（非骑乘马）是否买入由独立开关控制，交给 CanBuy 里的 CheckBuyHorsesRules 处理。
+            if (AutoTraderHelpers.IsHorse(itemObject) && _isBuying && !AutoTraderConfig.BuyHorsesValue)
                 return true;
 
             // Filter by type
@@ -920,7 +1017,9 @@ namespace AutoTrader
 
         public int GetProjectedProfit(int buyoutPrice)
         {
-            IPlayerTradeBehavior campaignBehavior = Campaign.Current.GetCampaignBehavior<IPlayerTradeBehavior>();
+            IPlayerTradeBehavior campaignBehavior = Campaign.Current == null
+                ? null : Campaign.Current.GetCampaignBehavior<IPlayerTradeBehavior>();
+            if (campaignBehavior == null) { return 0; }
             var result = campaignBehavior.GetProjectedProfit(_currentItemRosterElement, buyoutPrice);
             AutoTraderHelpers.PrintDebugMessage(" - ProjectedProfit: " + result.ToString());
             return result;
@@ -928,6 +1027,7 @@ namespace AutoTrader
 
         public int GetItemPrice()
         {
+            if (_currentItemRosterElement.EquipmentElement.Item == null || _inventoryLogic == null) { return 0; }
             var result = _inventoryLogic.GetItemPrice(_currentItemRosterElement.EquipmentElement, _isBuying);
             AutoTraderHelpers.PrintDebugMessage(" - ItemPrice: " + result.ToString());
             return result;
@@ -935,11 +1035,13 @@ namespace AutoTrader
 
         public float GetAveragePriceFallback()
         {
-            return _currentItemRosterElement.EquipmentElement.Item.Value;
+            ItemObject item = _currentItemRosterElement.EquipmentElement.Item;
+            return item == null ? 1f : item.Value;
         }
 
         public int GetCostOfRosterElement()
         {
+            if (_currentItemRosterElement.EquipmentElement.Item == null || _inventoryLogic == null) { return 0; }
             var result = _inventoryLogic.GetCostOfItemRosterElement(_currentItemRosterElement, _isBuying ? InventoryLogic.InventorySide.OtherInventory : InventoryLogic.InventorySide.PlayerInventory);
             AutoTraderHelpers.PrintDebugMessage(" - CostOfElement: " + result.ToString());
             return result;
@@ -1016,8 +1118,12 @@ namespace AutoTrader
         }
         public float GetCurrentTownPriceFactor()
         {
-            Town town = Settlement.CurrentSettlement.IsVillage ? Settlement.CurrentSettlement.Village.Bound.Town : Settlement.CurrentSettlement.Town;
-            var result = town.MarketData.GetPriceFactor(_currentItemRosterElement.EquipmentElement.Item.ItemCategory);
+            Settlement settlement = Settlement.CurrentSettlement;
+            ItemObject item = _currentItemRosterElement.EquipmentElement.Item;
+            if (settlement == null || item == null || item.ItemCategory == null) { return -99f; }
+            Town town = settlement.IsVillage ? settlement.Village.Bound.Town : settlement.Town;
+            if (town == null || town.MarketData == null) { return -99f; }
+            float result = town.MarketData.GetPriceFactor(item.ItemCategory);
             AutoTraderHelpers.PrintDebugMessage(" - CurrentTownPriceFactor: " + result.ToString());
             return result;
         }
@@ -1107,21 +1213,33 @@ namespace AutoTrader
             _currentItemRosterElement = (ItemRosterElement)element;
         }
 
+        public string GetCurrentElementKey()
+        {
+            return GetElementKey(_currentItemRosterElement.EquipmentElement);
+        }
+
         public void SetCurrentElementByName(string itemName)
         {
+            ItemRoster roster = GetItemRoster();
             bool found = false;
-            foreach (ItemRosterElement element in GetItemRoster())
+            if (roster != null)
             {
-                if (element.EquipmentElement.Item.Name.ToString().Equals(itemName))
+                foreach (ItemRosterElement element in roster)
                 {
-                    found = true;
-                    AutoTraderHelpers.PrintDebugMessage("Found by name: " + element.EquipmentElement.Item.Name.ToString() + " == " + itemName);
-                    _currentItemRosterElement = element;
-                    break;
+                    if (element.EquipmentElement.Item != null
+                        && element.EquipmentElement.Item.Name.ToString().Equals(itemName))
+                    {
+                        found = true;
+                        AutoTraderHelpers.PrintDebugMessage("Found by name: " + element.EquipmentElement.Item.Name.ToString() + " == " + itemName);
+                        _currentItemRosterElement = element;
+                        break;
+                    }
                 }
             }
             if (!found)
             {
+                // 必须清空当前元素：否则后续金额/转移会继续操作上一个物品。
+                _currentItemRosterElement = default(ItemRosterElement);
                 AutoTraderHelpers.PrintDebugMessage("!!!!! Could not find element with name : " + itemName + " !!!!!");
             }
         }
@@ -1133,14 +1251,20 @@ namespace AutoTrader
 
         public void SetCurrentElementByKey(string itemKey)
         {
-            foreach (ItemRosterElement element in GetItemRoster())
+            ItemRoster roster = GetItemRoster();
+            if (roster != null)
             {
-                if (GetElementKey(element.EquipmentElement) == itemKey)
+                foreach (ItemRosterElement element in roster)
                 {
-                    _currentItemRosterElement = element;
-                    return;
+                    if (GetElementKey(element.EquipmentElement) == itemKey)
+                    {
+                        _currentItemRosterElement = element;
+                        return;
+                    }
                 }
             }
+            // 必须清空当前元素：否则后续金额/转移会继续操作上一个物品。
+            _currentItemRosterElement = default(ItemRosterElement);
             AutoTraderHelpers.PrintDebugMessage("!!!!! Could not find element with key : " + itemKey + " !!!!!");
         }
 
@@ -1151,13 +1275,15 @@ namespace AutoTrader
 
         public int GetItemAmountInPlayerRoster()
         {
+            // 按 key（Item.StringId + Modifier.StringId）匹配并求和：
+            // 旧实现按名称匹配且 break，同名不同品质会被算成同一件，且多条目不会累加。
             int amount = 0;
+            string key = GetCurrentElementKey();
             foreach (ItemRosterElement element in GetPlayerRoster())
             {
-                if (element.EquipmentElement.Item.Name.ToString().Equals(GetItemName()))
+                if (GetElementKey(element.EquipmentElement) == key)
                 {
-                    amount = element.Amount;
-                    break;
+                    amount += element.Amount;
                 }
             }
             AutoTraderHelpers.PrintDebugMessage("- amount in own inventory: " + amount.ToString());

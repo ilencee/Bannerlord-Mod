@@ -45,6 +45,7 @@ namespace AutoTrader
             }
             catch (System.Exception e)
             {
+                AutoTraderHelpers.PrintException("AutoComplete.TryComplete", e);
                 AutoTraderHelpers.PrintMessage("自动结算异常：" + e.Message);
                 return false;
             }

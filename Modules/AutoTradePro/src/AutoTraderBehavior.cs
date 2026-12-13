@@ -47,7 +47,7 @@ namespace AutoTrader
         {
             if (party == null || !party.IsMainParty || settlement == null || !settlement.IsTown)
                 return;
-            if (!AutoTradeSettings.Instance.SupplyOwnCaravans)
+            if (!AutoTradeSettings.SafeInstance.SupplyOwnCaravans)
                 return;
             _pendingCaravanSupply = true;
         }
@@ -56,7 +56,7 @@ namespace AutoTrader
         /// 且只在玩家已处于城镇/村庄菜单中时才执行——大地图上没有交易对象，强行弹界面会崩溃。</summary>
         private void OnDailyTick()
         {
-            if (!AutoTradeSettings.Instance.AutoTradeDaily)
+            if (!AutoTradeSettings.SafeInstance.AutoTradeDaily)
                 return;
             _pendingDailyTrigger = true;
             _triggerDelayFrames = 10;
@@ -66,14 +66,21 @@ namespace AutoTrader
         /// <summary>每帧检查待触发队列。延迟若干帧等界面状态稳定后再开交易界面。</summary>
         private void OnTick(float dt)
         {
+            if (Campaign.Current == null)
+            {
+                ClearPendingTriggers();
+                return;
+            }
             if (_autoTraderLogic == null || _autoTraderLogic.IsTradingActive)
                 return;
 
-            // 商队补给独立执行：只要进了城镇、当前没有交易界面就补一次
+            // 商队补给独立执行：只要进了城镇、当前没有交易界面就补一次。
+            // 必须同时确认没有手动交易界面，否则会和玩家正在进行的交易并发修改商队/城镇库存。
             if (_pendingCaravanSupply)
             {
                 _pendingCaravanSupply = false;
-                if (Settlement.CurrentSettlement != null && Settlement.CurrentSettlement.IsTown)
+                if (Settlement.CurrentSettlement != null && Settlement.CurrentSettlement.IsTown
+                    && InventoryScreenHelper.GetActiveInventoryState() == null)
                     CaravanSupply.SupplyOwnCaravansAtCurrentSettlement();
             }
 
@@ -86,6 +93,8 @@ namespace AutoTrader
                 return;
 
             bool isPort = _pendingMenuIsPort;
+            // 港口标志必须消费即清：否则进过一次港口后，后续每日交易会一直按港口模式执行。
+            _pendingMenuIsPort = false;
             _pendingMenuTrigger = false;
             _pendingDailyTrigger = false;
 
@@ -132,6 +141,13 @@ namespace AutoTrader
 
         private void OnGameLoaded(CampaignGameStarter campaignGameStarter)
         {
+            if (_autoTraderLogic == null)
+                return;
+
+            // 这些队列是 static 的：读档/新战役时必须清掉旧战役遗留的触发标记，
+            // 否则会出现「进游戏立刻自动交易」或「带着上一个存档的港口标志」。
+            ClearPendingTriggers();
+
             if (campaignGameStarter != null)
                 this.AddDialogAndGameMenus(campaignGameStarter);
         }
@@ -154,9 +170,9 @@ namespace AutoTrader
         /// </summary>
         private void TryAutoTrigger(GameMenu menu)
         {
-            if (!AutoTradeSettings.Instance.AutoTriggerOnEnter)
+            if (!AutoTradeSettings.SafeInstance.AutoTriggerOnEnter)
                 return;
-            if (menu == null || _autoTraderLogic.IsTradingActive)
+            if (menu == null || _autoTraderLogic == null || _autoTraderLogic.IsTradingActive)
                 return;
 
             string id = menu.StringId;
@@ -184,7 +200,23 @@ namespace AutoTrader
         private void OnSettlementLeft(MobileParty party, Settlement settlement)
         {
             if (party != null && party.IsMainParty)
+            {
                 _lastAutoTradeSettlement = null;
+                _pendingMenuTrigger = false;
+                _pendingDailyTrigger = false;
+                _pendingCaravanSupply = false;
+                _triggerDelayFrames = 0;
+            }
+        }
+
+        private static void ClearPendingTriggers()
+        {
+            _pendingMenuTrigger = false;
+            _pendingMenuIsPort = false;
+            _pendingDailyTrigger = false;
+            _pendingCaravanSupply = false;
+            _triggerDelayFrames = 0;
+            _lastAutoTradeSettlement = null;
         }
 
         /// <summary>
@@ -213,7 +245,7 @@ namespace AutoTrader
 
                 // With Cargo Holds the port "Trade" opens the cargo hold, so label it like our buttons
                 if (CargoHoldsCompat.IsAvailable)
-                    RenameMenuOption(tradeOption, new TextObject("{=ATManualTradeCargoHold}Trade (cargo hold)", null));
+                    RenameMenuOption(tradeOption, new TextObject("{=ATManualTradeCargoHold}交易（货舱）", null));
 
                 var before = new List<GameMenuOption>();
                 foreach (string id in beforeTradeIds)
@@ -273,7 +305,7 @@ namespace AutoTrader
                 if (!_renameFailureReported)
                 {
                     _renameFailureReported = true;
-                    AutoTraderHelpers.PrintMessage("AutoTrader: could not rename the port Trade option: " + ex.Message);
+                    AutoTraderHelpers.PrintMessage("自动交易：无法重命名港口交易选项：" + ex.Message);
                 }
             }
         }
@@ -318,33 +350,33 @@ namespace AutoTrader
         {
             if (campaignGameStarter != null)
             {
-                campaignGameStarter.AddGameMenuOption("town", "autotrader_town", new TextObject("{=ATTrade}Automatically trade wares", null).ToString(),
+                campaignGameStarter.AddGameMenuOption("town", "autotrader_town", new TextObject("{=ATTrade}自动交易货物", null).ToString(),
                     new GameMenuOption.OnConditionDelegate(this.AutoTradeGoodsCondition),
                     new GameMenuOption.OnConsequenceDelegate(this.AutoTradeGoodsConsequence), false, 4, false);
-                campaignGameStarter.AddGameMenuOption("village", "autotrader_village", new TextObject("{=ATTrade}Automatically trade wares", null).ToString(),
+                campaignGameStarter.AddGameMenuOption("village", "autotrader_village", new TextObject("{=ATTrade}自动交易货物", null).ToString(),
                     new GameMenuOption.OnConditionDelegate(this.AutoTradeGoodsVillageCondition),
                     new GameMenuOption.OnConsequenceDelegate(this.AutoTradeGoodsConsequence), false, 4, false);
 
                 // Caravan
                 campaignGameStarter.AddPlayerLine("caravan_buy_products", "caravan_talk",
-                    "close_window", "{=ATCaravan}I'd like to inspect your wares. (Autotrade)", 
+                    "close_window", "{=ATCaravan}我想看看您的货物。（自动交易）", 
                     new ConversationSentence.OnConditionDelegate(this.AutoTradeGoodsCaravanCondition),
                     new ConversationSentence.OnConsequenceDelegate(this.AutoTradeGoodsCaravanConsequence), 100, null, null);
 
                 // Naval Campaign
-                campaignGameStarter.AddGameMenuOption("naval_storyline_virtualport", "autotrade_naval_campaign", "{=ATTrade}Automatically trade wares", 
+                campaignGameStarter.AddGameMenuOption("naval_storyline_virtualport", "autotrade_naval_campaign", "{=ATTrade}自动交易货物", 
                     new GameMenuOption.OnConditionDelegate(this.AutoTradeNavalCampaignCondition), new GameMenuOption.OnConsequenceDelegate(this.AutoTradePortConsequence), false, 4, false, null);
 
                 // Ports
-                campaignGameStarter.AddGameMenuOption("port_menu", "autotrade_port", "{=ATTrade}Automatically trade wares",
+                campaignGameStarter.AddGameMenuOption("port_menu", "autotrade_port", "{=ATTrade}自动交易货物",
                     new GameMenuOption.OnConditionDelegate(this.AutoTradePortCondition), new GameMenuOption.OnConsequenceDelegate(this.AutoTradePortConsequence), false, 4, false, null);
 
                 // Ports with Cargo Holds: trade with the fleet's hold or with the party inventory
-                campaignGameStarter.AddGameMenuOption("port_menu", "autotrade_port_cargo_hold", "{=ATTradeCargoHold}Automatically trade wares (cargo hold)",
+                campaignGameStarter.AddGameMenuOption("port_menu", "autotrade_port_cargo_hold", "{=ATTradeCargoHold}自动交易货物（货舱）",
                     new GameMenuOption.OnConditionDelegate(this.AutoTradePortCargoHoldCondition), new GameMenuOption.OnConsequenceDelegate(this.AutoTradePortCargoHoldConsequence), false, 4, false, null);
-                campaignGameStarter.AddGameMenuOption("port_menu", "autotrade_port_party", "{=ATTradePartyInventory}Automatically trade wares (party inventory)",
+                campaignGameStarter.AddGameMenuOption("port_menu", "autotrade_port_party", "{=ATTradePartyInventory}自动交易货物（队伍背包）",
                     new GameMenuOption.OnConditionDelegate(this.PortPartyInventoryCondition), new GameMenuOption.OnConsequenceDelegate(this.AutoTradePortPartyInventoryConsequence), false, 4, false, null);
-                campaignGameStarter.AddGameMenuOption("port_menu", "trade_port_party", "{=ATManualTradePartyInventory}Trade (party inventory)",
+                campaignGameStarter.AddGameMenuOption("port_menu", "trade_port_party", "{=ATManualTradePartyInventory}交易（队伍背包）",
                     new GameMenuOption.OnConditionDelegate(this.PortPartyInventoryCondition), new GameMenuOption.OnConsequenceDelegate(this.TradePortPartyInventoryConsequence), false, 4, false, null);
             }
         }
@@ -381,7 +413,7 @@ namespace AutoTrader
             if (!CargoHoldsCompat.IsPlayerFleetDockedAt(Settlement.CurrentSettlement))
             {
                 args.IsEnabled = false;
-                args.Tooltip = new TextObject("{=ATFleetNotDocked}Your fleet is not docked at this port.", null);
+                args.Tooltip = new TextObject("{=ATFleetNotDocked}你的舰队未停靠在此港口。", null);
             }
             return true;
         }

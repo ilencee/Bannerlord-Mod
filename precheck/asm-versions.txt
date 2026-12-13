@@ -188,5 +188,5 @@ XorberaxLegacy|0Harmony.dll|2.4.2.0|ILOnly|
 XorberaxLegacy|MCMv5.dll|5.12.2.0|ILOnly|0Harmony=2.2.2.0
 XorberaxLegacy|Newtonsoft.Json.dll|13.0.0.0|ILOnly, StrongNameSigned|
 XorberaxLegacy|XorberaxLegacy.dll|1.0.8.8|ILOnly|0Harmony=2.4.2.0,MCMv5=5.12.2.0
-YourMod|YourMod.dll|1.0.0.0|ILOnly|Bannerlord.UIExtenderEx=3.0.3.0,MCMv5=5.13.1.0,0Harmony=2.4.2.0
+TownComprehensiveServices|TownComprehensiveServices.dll|1.0.0.0|ILOnly|Bannerlord.UIExtenderEx=3.0.3.0,MCMv5=5.13.1.0,0Harmony=2.4.2.0
 ## SCAN_DONE

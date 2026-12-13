@@ -10,7 +10,7 @@ internal static class Program
         @"G:\SteamLibrary\steamapps\common\Mount & Blade II Bannerlord";
 
     private const string ModDll =
-        @"C:\Users\86249\Desktop\骑砍2\Modules\YourMod\bin\Win64_Shipping_Client\YourMod.dll";
+        @"C:\Users\86249\Desktop\骑砍2\Modules\TownComprehensiveServices\bin\Win64_Shipping_Client\TownComprehensiveServices.dll";
 
     private const string WorkingDir = @"C:\Users\86249\Desktop\骑砍2";
 
@@ -22,7 +22,7 @@ internal static class Program
         AppDomain.CurrentDomain.AssemblyResolve += Resolve;
 
         Assembly mod = Assembly.LoadFrom(ModDll);
-        Console.WriteLine("YourMod 版本: " + mod.GetName().Version);
+        Console.WriteLine("TownComprehensiveServices 版本: " + mod.GetName().Version);
 
         // --- 1) 目标方法存在性（补丁失效最常见的原因就是这里对不上） ---
         Check("PartyCharacterVM.InitializeUpgrades",
@@ -39,7 +39,7 @@ internal static class Program
             "TaleWorlds.CampaignSystem.Party.PartyBase", "OnXpChanged");
 
         // --- 2) 真 PatchAll（Harmony 会逐个补丁类校验签名/参数名） ---
-        var harmony = new Harmony("yourmod.precheck");
+        var harmony = new Harmony("TownComprehensiveServices.precheck");
         try
         {
             harmony.PatchAll(mod);
@@ -92,7 +92,7 @@ internal static class Program
 
         private static void CheckInsertRoots()
         {
-            string dir = Path.Combine(WorkingDir, "Modules", "YourMod", "GUI", "PrefabExtensions");
+            string dir = Path.Combine(WorkingDir, "Modules", "TownComprehensiveServices", "GUI", "PrefabExtensions");
             Console.WriteLine("---- 注入文件根元素（必须是被插入的控件本身）");
             try
             {

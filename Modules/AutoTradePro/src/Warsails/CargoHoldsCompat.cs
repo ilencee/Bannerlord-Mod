@@ -8,19 +8,24 @@ namespace AutoTrader.Warsails
     /// <summary>
     /// Optional integration with the Cargo Holds mod (WarSailsCargoHolds).
     /// Everything is resolved through reflection so AutoTrader keeps working when the mod is not installed.
+    /// Failures are retried because the optional mod may load its assemblies later than this module.
     /// </summary>
     public static class CargoHoldsCompat
     {
-        private static bool _resolved = false;
+        private const long RetryIntervalTicks = TimeSpan.TicksPerSecond * 30L;
+        private static bool _resolvedSuccess;
+        private static long _lastAttemptTicks;
         private static MethodInfo _getPlayerFleetHold;
         private static MethodInfo _isPlayerFleetDockedAt;
         private static MethodInfo _openFleetTrade;
 
         private static void Resolve()
         {
-            if (_resolved)
-                return;
-            _resolved = true;
+            if (_resolvedSuccess && AllMethodsResolved()) { return; }
+
+            long now = DateTime.UtcNow.Ticks;
+            if (_lastAttemptTicks > 0L && now - _lastAttemptTicks < RetryIntervalTicks) { return; }
+            _lastAttemptTicks = now;
 
             try
             {
@@ -34,15 +39,25 @@ namespace AutoTrader.Warsails
                     _getPlayerFleetHold = bridgeType.GetMethod("GetPlayerFleetHold", BindingFlags.Public | BindingFlags.Static);
                     _isPlayerFleetDockedAt = bridgeType.GetMethod("IsPlayerFleetDockedAt", BindingFlags.Public | BindingFlags.Static);
                     _openFleetTrade = rerouterType.GetMethod("OpenFleetTrade", BindingFlags.Public | BindingFlags.Static);
-                    break;
+                    if (AllMethodsResolved())
+                    {
+                        _resolvedSuccess = true;
+                        AutoTraderHelpers.PrintDebugMessage("CargoHoldsCompat: Cargo Holds available");
+                        return;
+                    }
                 }
             }
             catch (Exception ex)
             {
-                AutoTraderHelpers.PrintDebugMessage("CargoHoldsCompat: Error resolving Cargo Holds: " + ex.Message);
+                AutoTraderHelpers.PrintException("CargoHoldsCompat.Resolve", ex);
             }
 
-            AutoTraderHelpers.PrintDebugMessage("CargoHoldsCompat: Cargo Holds available: " + IsAvailable.ToString());
+            _resolvedSuccess = false;
+        }
+
+        private static bool AllMethodsResolved()
+        {
+            return _getPlayerFleetHold != null && _isPlayerFleetDockedAt != null && _openFleetTrade != null;
         }
 
         /// <summary>
@@ -53,7 +68,7 @@ namespace AutoTrader.Warsails
             get
             {
                 Resolve();
-                return _getPlayerFleetHold != null && _isPlayerFleetDockedAt != null && _openFleetTrade != null;
+                return _resolvedSuccess && AllMethodsResolved();
             }
         }
 
@@ -71,7 +86,7 @@ namespace AutoTrader.Warsails
             }
             catch (Exception ex)
             {
-                AutoTraderHelpers.PrintDebugMessage("CargoHoldsCompat: Error getting fleet hold: " + ex.Message);
+                AutoTraderHelpers.PrintException("CargoHoldsCompat.GetPlayerFleetHold", ex);
                 return null;
             }
         }
@@ -90,7 +105,7 @@ namespace AutoTrader.Warsails
             }
             catch (Exception ex)
             {
-                AutoTraderHelpers.PrintDebugMessage("CargoHoldsCompat: Error checking docked fleet: " + ex.Message);
+                AutoTraderHelpers.PrintException("CargoHoldsCompat.IsPlayerFleetDockedAt", ex);
                 return false;
             }
         }
@@ -111,7 +126,7 @@ namespace AutoTrader.Warsails
             }
             catch (Exception ex)
             {
-                AutoTraderHelpers.PrintDebugMessage("CargoHoldsCompat: Error opening fleet trade: " + ex.Message);
+                AutoTraderHelpers.PrintException("CargoHoldsCompat.OpenFleetTrade", ex);
                 return false;
             }
         }

@@ -117,16 +117,18 @@
 编译（PowerShell）：
 
 ```powershell
-dotnet build 'C:\Users\86249\Desktop\骑砍2\Modules\AlwaysDaylight\src\AlwaysDaylight.csproj' -c Release -p:BannerlordGameDir='G:\SteamLibrary\steamapps\common\Mount & Blade II Bannerlord'
+.\build.ps1 -BannerlordGameDir '<Bannerlord 安装目录>'
+# 或
+dotnet build '.\src\AlwaysDaylight.csproj' -c Release -p:BannerlordGameDir='<Bannerlord 安装目录>'
 ```
 
-**完全退出游戏和启动器后**，双击运行：
+**完全退出游戏和启动器后**，运行安装脚本：
 
-```
-C:\Users\86249\Desktop\骑砍2\Modules\AlwaysDaylight\update-after-close-game.bat
+```bat
+update-after-close-game.bat "<Bannerlord 安装目录>"
 ```
 
-脚本会复制 `AlwaysDaylight.dll`、`SubModule.xml`、`README.md` 和 `GUI` 资源。只覆盖 DLL 不拷 `GUI` 会导致战斗时钟不显示。
+也可以设置环境变量 `BANNERLORD_GAME_DIR`。脚本会读取参数、环境变量或常见 Steam 安装路径，并复制 `AlwaysDaylight.dll`、`SubModule.xml`、`README.md` 和 `GUI` 资源。只覆盖 DLL 不拷 `GUI` 会导致战斗时钟不显示。
 
 启动器里勾选 **Light Time Lock**（Id: `AlwaysDaylight`），并确保 Harmony 与 MCM 排在它之前加载（SubModule.xml 已声明依赖）。
 
@@ -137,8 +139,10 @@ C:\Users\86249\Desktop\骑砍2\Modules\AlwaysDaylight\update-after-close-game.ba
 诊断代码全部 try/catch，不会导致游戏崩溃。日志位置：
 
 ```
-C:\Users\86249\Documents\Mount and Blade II Bannerlord\Configs\ModLogs\AlwaysDaylight.log
+<用户文档目录>\Mount and Blade II Bannerlord\Configs\ModLogs\AlwaysDaylight.log
 ```
+
+每次启动会覆盖上次会话日志；运行期超过 5 MB 会轮转为 `AlwaysDaylight.log.old`。
 
 关键信息：
 
@@ -156,7 +160,7 @@ C:\Users\86249\Documents\Mount and Blade II Bannerlord\Configs\ModLogs\AlwaysDay
 ## 已知限制与排错
 
 - 大地图夜景 color grade 在覆盖开启时按白天处理，夜间氛围会消失（关掉大地图覆盖或总开关即恢复）。
-- 战场光照依赖游戏默认 `DefaultMapWeatherModel`。若其他 Mod 替换了天气模型，战场/城镇光照会静默失效（大地图仍正常）；日志表现为 `GetHourOfDay` 已安装但 `MissionAtmosphere` 命中数为 0。
+- 战场光照依赖游戏默认 `DefaultMapWeatherModel`。若其他 Mod 替换了天气模型，战场/城镇光照会静默失效（大地图仍正常）；日志表现为 `GetAtmosphereModel` 的 Prefix 未命中、无 `ATMOSPHERE` 行或 `timeOverride=off`。
 - 与其他改天气、天空盒、场景时间的 Mod 可能冲突。
 - `CampaignTime` 在战斗任务期间冻结，`IsDayTime` 反映进场那一刻的真实时间——与原版一致。
 - 战斗时钟只在 `MissionScreen` 存在，打开覆盖界面时暂时隐藏；每次离开战斗会释放 movie，释放失败会写 `[ERROR]`。

@@ -1,0 +1,238 @@
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000AA">
+      <Children>
+        <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1000" SuggestedHeight="630"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" Brush="Frame1Brush">
+          <Children>
+
+            <!-- 顶部标题横幅 -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="120"
+                    HorizontalAlignment="Center" VerticalAlignment="Top" PositionYOffset="-30" Sprite="StdAssets\tabbar_popup" IsDisabled="true">
+              <Children>
+                <RichTextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" MarginTop="-28"
+                                Brush="Recruitment.Popup.Title.Text" Brush.FontSize="34" IsDisabled="true" Text="@TitleText" />
+              </Children>
+            </Widget>
+
+            <!-- 主体：左侧边栏 + 右侧内容。背景用外层 Frame1Brush 自带的 Frame1_canvas（原版窗口帆布），
+                 不再额外铺 InnerFrameShadow1Brush（大面积拉伸 InnerFrame1_shadow 会很丑）。 -->
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                    MarginTop="45" MarginBottom="18" MarginLeft="18" MarginRight="18" ClipContents="true">
+              <Children>
+
+                <!-- ===== 左侧竖排 tab 侧边栏：9 个岗位/战斗分类，压缩高度避免溢出 ===== -->
+                <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="165"
+                           HorizontalAlignment="Left" VerticalAlignment="Center" MarginTop="8" MarginLeft="8"
+                           LayoutImp.LayoutMethod="VerticalTopToBottom">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="34"
+                                Brush="Recruitment.Popup.Title.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Center" Text="@CategoryTitleText" />
+
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40"
+                                  Brush="Header.Tab.Center" Command.Click="SetSelectedCategory" CommandParameter.Click="0"
+                                  IsSelected="@IsAllSelected" UpdateChildrenStates="true" MarginLeft="6" MarginRight="6">
+                      <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Clan.TabControl.Text" Brush.FontSize="17" Text="@AllText" /></Children>
+                    </ButtonWidget>
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40"
+                                  Brush="Header.Tab.Center" Command.Click="SetSelectedCategory" CommandParameter.Click="1"
+                                  IsSelected="@IsMeleeSelected" UpdateChildrenStates="true" MarginLeft="6" MarginRight="6">
+                      <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Clan.TabControl.Text" Brush.FontSize="17" Text="@MeleeText" /></Children>
+                    </ButtonWidget>
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40"
+                                  Brush="Header.Tab.Center" Command.Click="SetSelectedCategory" CommandParameter.Click="2"
+                                  IsSelected="@IsRangedSelected" UpdateChildrenStates="true" MarginLeft="6" MarginRight="6">
+                      <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Clan.TabControl.Text" Brush.FontSize="17" Text="@RangedText" /></Children>
+                    </ButtonWidget>
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40"
+                                  Brush="Header.Tab.Center" Command.Click="SetSelectedCategory" CommandParameter.Click="3"
+                                  IsSelected="@IsRidingSelected" UpdateChildrenStates="true" MarginLeft="6" MarginRight="6">
+                      <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Clan.TabControl.Text" Brush.FontSize="17" Text="@RidingText" /></Children>
+                    </ButtonWidget>
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40"
+                                  Brush="Header.Tab.Center" Command.Click="SetSelectedCategory" CommandParameter.Click="7"
+                                  IsSelected="@IsQuartermasterSelected" UpdateChildrenStates="true" MarginLeft="6" MarginRight="6">
+                      <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Clan.TabControl.Text" Brush.FontSize="17" Text="@QuartermasterText" /></Children>
+                    </ButtonWidget>
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40"
+                                  Brush="Header.Tab.Center" Command.Click="SetSelectedCategory" CommandParameter.Click="6"
+                                  IsSelected="@IsScoutSelected" UpdateChildrenStates="true" MarginLeft="6" MarginRight="6">
+                      <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Clan.TabControl.Text" Brush.FontSize="17" Text="@ScoutText" /></Children>
+                    </ButtonWidget>
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40"
+                                  Brush="Header.Tab.Center" Command.Click="SetSelectedCategory" CommandParameter.Click="4"
+                                  IsSelected="@IsSurgeonSelected" UpdateChildrenStates="true" MarginLeft="6" MarginRight="6">
+                      <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Clan.TabControl.Text" Brush.FontSize="17" Text="@SurgeonText" /></Children>
+                    </ButtonWidget>
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40"
+                                  Brush="Header.Tab.Center" Command.Click="SetSelectedCategory" CommandParameter.Click="8"
+                                  IsSelected="@IsEngineerSelected" UpdateChildrenStates="true" MarginLeft="6" MarginRight="6">
+                      <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Clan.TabControl.Text" Brush.FontSize="17" Text="@EngineerText" /></Children>
+                    </ButtonWidget>
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40"
+                                  Brush="Header.Tab.Center" Command.Click="SetSelectedCategory" CommandParameter.Click="5"
+                                  IsSelected="@IsTradeSelected" UpdateChildrenStates="true" MarginLeft="6" MarginRight="6">
+                      <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Clan.TabControl.Text" Brush.FontSize="17" Text="@TradeText" /></Children>
+                    </ButtonWidget>
+
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="58"
+                                Brush="TownManagement.Description.Value.Text" Brush.FontSize="15" Text="@HintText" MarginTop="10" MarginLeft="10" MarginRight="10" />
+                  </Children>
+                </ListPanel>
+
+                <!-- 竖向分隔 -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" HorizontalAlignment="Left" PositionXOffset="173"
+                        Sprite="SPGeneral\TownManagement\vertical_divider" AlphaFactor="0.7" />
+
+                <!-- ===== 右侧内容：名录列表 + 详情技能网格 ===== -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="181" MarginRight="8" MarginTop="6" MarginBottom="6">
+                  <Children>
+
+                    <!-- 状态栏 -->
+                    <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="38"
+                                    HorizontalAlignment="Center" VerticalAlignment="Top" Brush="GameMenu.InfoText" Brush.FontSize="19" Text="@StatusText" MarginRight="140" />
+                    <!-- 仅看附近 切换 -->
+                    <ButtonWidget DoNotPassEventsToChildren="true" Command.Click="ExecuteToggleNearby"
+                                  WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="130" SuggestedHeight="34"
+                                  HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="2" MarginRight="6"
+                                  Brush="ButtonBrush1" IsSelected="@FilterNearby" UpdateChildrenStates="true">
+                      <Children><TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="OverlayPopup.ButtonText" Brush.FontSize="17" Text="@NearbyFilterText" HorizontalAlignment="Center" VerticalAlignment="Center"/></Children>
+                    </ButtonWidget>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="7" VerticalAlignment="Top" PositionYOffset="38"
+                            Sprite="SPGeneral\TownManagement\title_divider" AlphaFactor="0.7" />
+
+                    <!-- 下半：名录（左） + 详情（右） -->
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" VerticalAlignment="Center" MarginTop="52" MarginBottom="8">
+                      <Children>
+
+                        <!-- 名录列表——不自己画背景，透明露出和右侧详情相同的底层帆布（用户要求两栏背景一致）。
+                             之前 BlankWhiteSquare_9 + Color 在 Widget 上导致纯白，去掉 Sprite/Color 即可。 -->
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="380" HorizontalAlignment="Left"
+                                ClipContents="true">
+                          <Children>
+                            <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="6" MarginRight="6" MarginTop="6" MarginBottom="6"
+                                             AutoHideScrollBars="true" ClipRect="ClipRect" InnerPanel="ClipRect\Panel"
+                                             VerticalScrollbar="..\Scrollbar_1\Scrollbar">
+                              <Children>
+                                <!-- 原版 ClipRect 用普通 Widget；之前用 BrushWidget 无 Brush → 默认浅色盖住深色背景 -->
+                                <Widget Id="ClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                                  <Children>
+                                    <ListPanel Id="Panel" DataSource="{Recruits}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren"
+                                               LayoutImp.LayoutMethod="VerticalTopToBottom" MarginRight="12">
+                                      <ItemTemplate>
+                                        <!-- 行选中效果：Crafting.History.Dropdown.Item.Flat（原版列表行标准 brush）
+                                             Default 透明 / Hovered 淡色 / Selected=1.0 陷入高亮底 / Pressed 0.5。单层 sprite 不拉伸变形。 -->
+                                        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="52"
+                                                      Brush="Crafting.History.Dropdown.Item.Flat" ButtonType="Radio" Command.Click="ExecuteSelect"
+                                                      IsSelected="@IsSelected" UpdateChildrenStates="true" MarginBottom="3" MarginLeft="3" MarginRight="3">
+                                          <Children>
+                                            <!-- StackLayout 自动横向排列；DoNotAcceptEvents 防止子文本吃掉点击（中间列无法选择的根因） -->
+                                            <ListPanel DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                                                       LayoutImp.LayoutMethod="HorizontalLeftToRight" MarginLeft="8" MarginRight="6">
+                                              <Children>
+                                                <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="140" VerticalAlignment="Center"
+                                                            Brush="TownManagement.Description.Title.Text" Brush.FontSize="17" Text="@NameText" />
+                                                <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" VerticalAlignment="Center"
+                                                            Brush="TownManagement.Description.Value.Text" Brush.FontSize="15" Text="@OriginText" />
+                                                <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="68" VerticalAlignment="Center"
+                                                            Brush="TownManagement.Description.Value.Text" Brush.FontSize="15" Text="@CultureText" />
+                                                <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="42" VerticalAlignment="Center"
+                                                            Brush="TownManagement.Description.Value.Text" Brush.FontSize="20" Text="@OverallText" />
+                                              </Children>
+                                            </ListPanel>
+                                          </Children>
+                                        </ButtonWidget>
+                                      </ItemTemplate>
+                                    </ListPanel>
+                                  </Children>
+                                </Widget>
+                              </Children>
+                            </ScrollablePanel>
+                            <Standard.VerticalScrollbar Id="Scrollbar_1" WidthSizePolicy="CoverChildren" HeightSizePolicy="StretchToParent"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
+                          </Children>
+                        </Widget>
+
+                        <!-- 详情面板——同样改半透明深色实心背景板，与名录区统一 -->
+                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Right" MarginLeft="388"
+                                Sprite="BlankWhiteSquare_9" Color="#0d0906CC" ClipContents="true">
+                          <Children>
+                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="12" MarginRight="12" MarginTop="10" MarginBottom="10">
+                              <Children>
+
+                                <!-- 顶部文字：标题 + 摘要两行，垂直排列（消除重叠）。
+                                     高度预算：标题42 + 行1 38 + 行2 38 = 118 ≤ 容器120。 -->
+                                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="120"
+                                           VerticalAlignment="Top" LayoutImp.LayoutMethod="VerticalTopToBottom">
+                                  <Children>
+                                    <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="42"
+                                                    Brush="Recruitment.Popup.Title.Text" Brush.FontSize="26" Text="@DetailTitleText" />
+                                    <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="38"
+                                                    Brush="TownManagement.Description.Value.Text" Brush.FontSize="17" Text="@DetailText" />
+                                    <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="38"
+                                                    Brush="TownManagement.Description.Value.Text" Brush.FontSize="16" Text="@DetailCostText" />
+                                  </Children>
+                                </ListPanel>
+
+                                <!-- v0.7.6：18 项 / 5 列 = 4 行（5+5+5+3）。
+                                     实测行距约 75px → 4 行约 300px，小于标题文字底部到按钮上沿的可用约 335px，
+                                     所以去掉滚动容器，一次性全部显示。
+                                     格子宽 68px（5×68=340 < 详情净宽约 366）；图标 44 / 字号 18 不变。
+                                     按原版 EncyclopediaHeroPage.xml:78 用 LayoutImp.VerticalLayoutMethod + CoverChildren。 -->
+                                <Widget DataSource="{SelectedRecruit}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren"
+                                        VerticalAlignment="Top" MarginTop="124">
+                                  <Children>
+                                    <NavigatableGridWidget DataSource="{Skills}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren"
+                                                           DefaultCellWidth="68" DefaultCellHeight="72" ColumnCount="5"
+                                                           HorizontalAlignment="Center" LayoutImp.VerticalLayoutMethod="TopToBottom">
+                                      <ItemTemplate>
+                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="68" SuggestedHeight="72">
+                                          <Children>
+                                            <SkillIconVisualWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="44" SuggestedHeight="44"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Top" SkillId="@SkillId" UseSmallestVariation="true">
+                                              <Children>
+                                                <HintWidget DataSource="{Hint}" HeightSizePolicy="StretchToParent" WidthSizePolicy="StretchToParent"
+                                                            Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                              </Children>
+                                            </SkillIconVisualWidget>
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="22"
+                                                        VerticalAlignment="Bottom" Brush="Encyclopedia.Skill.Text" Brush.FontSize="18"
+                                                        IntText="@Value" HorizontalAlignment="Center" />
+                                          </Children>
+                                        </Widget>
+                                      </ItemTemplate>
+                                    </NavigatableGridWidget>
+                                  </Children>
+                                </Widget>
+
+                                <!-- 底部按钮：DoNotPassEventsToChildren + 子文本 DoNotAcceptEvents 保证点击不被文字吃掉 -->
+                                <ButtonWidget DoNotPassEventsToChildren="true" Command.Click="ExecuteRecruitSelected" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="170" SuggestedHeight="48"
+                                              HorizontalAlignment="Left" VerticalAlignment="Bottom" Brush="ButtonBrush2">
+                                  <Children><TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="OverlayPopup.ButtonText" Brush.FontSize="20" Text="@RecruitButtonText" HorizontalAlignment="Center" VerticalAlignment="Center"/></Children>
+                                </ButtonWidget>
+                                <ButtonWidget DoNotPassEventsToChildren="true" Command.Click="ExecuteClose" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="110" SuggestedHeight="48"
+                                              HorizontalAlignment="Right" VerticalAlignment="Bottom" Brush="ButtonBrush2">
+                                  <Children><TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="OverlayPopup.ButtonText" Brush.FontSize="20" Text="@CloseText" HorizontalAlignment="Center" VerticalAlignment="Center"/></Children>
+                                </ButtonWidget>
+
+                              </Children>
+                            </Widget>
+                          </Children>
+                        </Widget>
+
+                      </Children>
+                    </Widget>
+
+                  </Children>
+                </Widget>
+
+              </Children>
+            </Widget>
+
+          </Children>
+        </BrushWidget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

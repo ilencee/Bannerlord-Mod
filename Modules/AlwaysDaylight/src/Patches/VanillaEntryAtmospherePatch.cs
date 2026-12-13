@@ -17,11 +17,12 @@ namespace AlwaysDaylight.Patches
         [ThreadStatic] private static float _originalHour;
         [ThreadStatic] private static CampaignTime _appliedNow;
         [ThreadStatic] private static float _appliedHour;
+        [ThreadStatic] private static bool _hasContext;
 
-        internal static bool Active { get { return _depth > 0; } }
+        internal static bool Active { get { return _depth > 0 && _hasContext; } }
         internal static float AppliedHour { get { return _appliedHour; } }
         internal static CampaignTime AppliedNow { get { return _appliedNow; } }
-        internal static float OriginalHour { get { return _depth > 0 ? _originalHour : float.NaN; } }
+        internal static float OriginalHour { get { return Active ? _originalHour : float.NaN; } }
 
         internal static void Begin(CampaignTime realNow, float targetHour)
         {
@@ -34,6 +35,7 @@ namespace AlwaysDaylight.Patches
                 _appliedHour = targetHour;
                 _appliedNow = _originalNow - CampaignTime.Hours(_originalHour)
                               + CampaignTime.Hours(targetHour);
+                _hasContext = true;
             }
             _depth++;
         }
@@ -44,10 +46,11 @@ namespace AlwaysDaylight.Patches
             _depth--;
             if (_depth == 0)
             {
-                _originalNow = CampaignTime.Zero;
+                _originalNow = default(CampaignTime);
                 _originalHour = float.NaN;
-                _appliedNow = CampaignTime.Zero;
+                _appliedNow = default(CampaignTime);
                 _appliedHour = 0f;
+                _hasContext = false;
             }
         }
     }
@@ -73,9 +76,17 @@ namespace AlwaysDaylight.Patches
         {
             private static bool Prefix(ref CampaignTime __result)
             {
-                if (!BattleTimeContext.Active) { return true; }
-                __result = BattleTimeContext.AppliedNow;
-                return false;
+                try
+                {
+                    if (!BattleTimeContext.Active) { return true; }
+                    __result = BattleTimeContext.AppliedNow;
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    Diagnostics.Error("VanillaEntryAtmosphere.Now", e);
+                    return true;
+                }
             }
         }
 
@@ -83,10 +94,10 @@ namespace AlwaysDaylight.Patches
         {
             private static void Prefix()
             {
-                if (!DaylightRuntime.ModEnabled || !DaylightRuntime.MissionVisualLocked) { return; }
-
                 try
                 {
+                    if (!DaylightRuntime.ModEnabled || !DaylightRuntime.MissionVisualLocked) { return; }
+
                     // 每次调用都 Begin，和 Finalizer 严格配对；重入时 Begin 沿用外层时间。
                     BattleTimeContext.Begin(CampaignTime.Now, DaylightRuntime.CampaignHour);
                 }
@@ -98,7 +109,14 @@ namespace AlwaysDaylight.Patches
 
             private static void Finalizer()
             {
-                BattleTimeContext.End();
+                try
+                {
+                    BattleTimeContext.End();
+                }
+                catch (Exception e)
+                {
+                    Diagnostics.Error("VanillaEntryAtmosphere.End", e);
+                }
             }
         }
     }

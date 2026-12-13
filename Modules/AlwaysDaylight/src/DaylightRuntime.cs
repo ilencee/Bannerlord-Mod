@@ -48,15 +48,17 @@ namespace AlwaysDaylight
         {
             get
             {
-                float v = CampaignHourFollowsMap || float.IsNaN(_campaignHour) ? VisualHour : _campaignHour;
-                if (float.IsNaN(v) || v < 0f) { return 0f; }
+                float v = CampaignHourFollowsMap || float.IsNaN(_campaignHour) || float.IsInfinity(_campaignHour)
+                    ? VisualHour
+                    : _campaignHour;
+                if (float.IsNaN(v) || float.IsInfinity(v) || v < 0f) { return 0f; }
                 if (v > 24f) { return 24f; }
                 return v;
             }
             set
             {
                 float v = value;
-                if (float.IsNaN(v)) { v = VisualHour; }
+                if (float.IsNaN(v) || float.IsInfinity(v)) { v = Hour; }
                 if (v < 0f) { v = 0f; }
                 if (v > 24f) { v = 24f; }
                 _campaignHour = v;

@@ -20,7 +20,7 @@ namespace AutoTrader
         private float _availableInventoryCapacity;
         private int _availablePlayerGold;
         private int _mountSurplus;
-        // Riding horses of each type (by name) that selling must leave in the party inventory
+        // Riding horses of each type (by item key) that selling must leave in the party inventory
         private Dictionary<string, int> _keptMounts = new Dictionary<string, int>();
         private int _warMountCount;
         private bool _hardwoodResupplyPass;
@@ -69,10 +69,12 @@ namespace AutoTrader
         private class BuyCandidate
         {
             public string Name;
+            public string Key;              // Item.StringId + Modifier.StringId，同名不同品质不会串
             public object Element;
             public PriceInfo Prices;
             public int Amount;
             public int OwnAmount;
+            public int Price;               // 本次交易内的当前买入价（其他物品的购买不会改变它）
         }
 
         public AutoTraderLogic(ILogicConnector logicConnector)
@@ -91,6 +93,8 @@ namespace AutoTrader
         {
             // Pick up debugMode changes made in the config file while the game is running
             AutoTraderConfig.ReloadDebugMode();
+            // 工坊所属/生产类型可能在两次交易之间变化，进入交易时刷新原料缓存。
+            TradeFilters.InvalidateCache();
             AutoTraderHelpers.PrintDebugMessage("####### Performing AutoTrade #######");
             _logicConnector.IsCaravan = isCaravan;
             _logicConnector.IsPort = isPort;
@@ -166,16 +170,16 @@ namespace AutoTrader
                 Connector.RefreshUI();
 
                 // 交易明细：挂到 Done 回调，只有真正结算（非 Cancel）才输出
-                if (AutoTradeSettings.Instance.ShowTradeSummary)
+                if (AutoTradeSettings.SafeInstance.ShowTradeSummary)
                     Connector.HookTradeSummary(ReportTradeSummary);
 
                 // 全自动档 2（实验性，默认关闭）：结算并关闭交易界面
-                if (AutoTradeSettings.Instance.AutoCompleteTrade)
+                if (AutoTradeSettings.SafeInstance.AutoCompleteTrade)
                     AutoComplete.TryComplete();
             }
             catch (Exception e)
             {
-                AutoTraderHelpers.PrintMessage(new TextObject("{=ATTradeCrashed}My Lord! Something terrible happened to our autotraders! The last we heard of them is:", null).ToString() + "\n" + e.ToString());
+                AutoTraderHelpers.PrintMessage(new TextObject("{=ATTradeCrashed}领主大人！我们的自动交易员出了可怕的事情！最后收到的消息是：", null).ToString() + "\n" + e.ToString());
             }
             finally
             {
@@ -251,8 +255,8 @@ namespace AutoTrader
            
             // Ports trade with the cargo hold, which has its own limit
             int useSpace = _logicConnector.IsPort ? AutoTraderConfig.PortUseInventorySpaceValue : AutoTraderConfig.UseInventorySpaceValue;
-            _availableInventoryCapacity = inventoryCapacity * ((float)useSpace / 100.0f);
-            _availableInventoryCapacity -= currentWeight;
+            _availableInventoryCapacity = inventoryCapacity * ((float)useSpace / 100.0f) - currentWeight;
+            if (_availableInventoryCapacity < 0f) { _availableInventoryCapacity = 0f; }
             AutoTraderHelpers.PrintDebugMessage(" - actual availableInventoryCapacity: " + _availableInventoryCapacity.ToString());
         }
 
@@ -267,9 +271,12 @@ namespace AutoTrader
 
             foreach (string itemKey in _logicConnector.GetPlayerItemRosterKeys())
             {
-                AutoTraderHelpers.PrintDebugMessage("-------------------------------------------------------------------");
                 _logicConnector.SetCurrentElementByKey(itemKey);
-                AutoTraderHelpers.PrintDebugMessage(" - current item: " + _logicConnector.GetItemName());
+                if (AutoTraderConfig.DebugMode)
+                {
+                    AutoTraderHelpers.PrintDebugMessage("-------------------------------------------------------------------");
+                    AutoTraderHelpers.PrintDebugMessage(" - current item: " + _logicConnector.GetItemName());
+                }
 
                 // Check if its filtered
                 if (_logicConnector.IsItemFiltered(_boughtItems))
@@ -287,7 +294,7 @@ namespace AutoTrader
 
                 // Selling compares against what the item sells for elsewhere
                 PriceInfo prices = GetPrices();
-                float priceFactor = (float)_logicConnector.GetCostOfRosterElement() / prices.AverageSellPrice;
+                float priceFactor = (float)_logicConnector.GetCostOfRosterElement() / SafeAverage(prices.AverageSellPrice);
                 itemSellList.Add(Tuple.Create(itemKey, prices, priceFactor));
             }
 
@@ -297,9 +304,12 @@ namespace AutoTrader
             AutoTraderHelpers.PrintDebugMessage("### Actual sell loop ###");
             foreach (var element in itemSellList)
             {
-                AutoTraderHelpers.PrintDebugMessage("-------------------------------------------------------------------");
                 _logicConnector.SetCurrentElementByKey(element.Item1);
-                AutoTraderHelpers.PrintDebugMessage(" - current item: " + _logicConnector.GetItemName() + " (price factor " + element.Item3.ToString() + ")");
+                if (AutoTraderConfig.DebugMode)
+                {
+                    AutoTraderHelpers.PrintDebugMessage("-------------------------------------------------------------------");
+                    AutoTraderHelpers.PrintDebugMessage(" - current item: " + _logicConnector.GetItemName() + " (price factor " + element.Item3.ToString() + ")");
+                }
                 if (_logicConnector.IsItemLocked())
                     continue;
                 int amount = _logicConnector.GetItemAmount();
@@ -334,15 +344,22 @@ namespace AutoTrader
             // Riding horse types in the party inventory, cheapest to sell here first
             var mounts = new List<MountStock>();
             int totalMounts = 0;
-            foreach (string itemName in _logicConnector.GetPlayerItemRosterNames())
+            foreach (string itemKey in _logicConnector.GetPlayerItemRosterKeys())
             {
-                _logicConnector.SetCurrentElementByName(itemName);
+                _logicConnector.SetCurrentElementByKey(itemKey);
                 if (!_logicConnector.IsMount())
                     continue;
                 int amount = _logicConnector.GetItemAmount();
                 if (amount <= 0)
                     continue;
-                mounts.Add(new MountStock { Name = itemName, Amount = amount, Value = _logicConnector.GetCostOfRosterElement(), IsWarMount = _logicConnector.IsWarMount() });
+                mounts.Add(new MountStock
+                {
+                    Key = itemKey,
+                    Name = _logicConnector.GetItemName(),
+                    Amount = amount,
+                    Value = _logicConnector.GetCostOfRosterElement(),
+                    IsWarMount = _logicConnector.IsWarMount()
+                });
                 totalMounts += amount;
             }
             mounts.Sort((a, b) => a.Value.CompareTo(b.Value));
@@ -350,8 +367,13 @@ namespace AutoTrader
             // War mounts for troop upgrades
             KeepCheapestMounts(mounts.Where(x => x.IsWarMount), AutoTraderConfig.KeepWarMountsValue, "for troop upgrades");
 
-            // Men on foot and spare horses, from the horses not kept above
-            int menOnFoot = Math.Max(0, totalMounts - _mountSurplus);
+            // Men on foot and spare horses, counted from non-war mounts only.
+            int nonWarMounts = 0;
+            foreach (MountStock mount in mounts)
+            {
+                if (!mount.IsWarMount) { nonWarMounts += mount.Amount; }
+            }
+            int menOnFoot = Math.Max(0, nonWarMounts - Math.Max(0, _mountSurplus));
             int toKeep = 0;
             if (AutoTraderConfig.KeepSpareMountsValue > 0)
                 toKeep = menOnFoot + AutoTraderConfig.KeepSpareMountsValue;
@@ -362,6 +384,7 @@ namespace AutoTrader
 
         private class MountStock
         {
+            public string Key;
             public string Name;
             public int Amount;
             public float Value;
@@ -376,11 +399,11 @@ namespace AutoTrader
                 if (toKeep <= 0)
                     break;
                 int kept;
-                _keptMounts.TryGetValue(mount.Name, out kept);
+                _keptMounts.TryGetValue(mount.Key, out kept);
                 int keep = Math.Min(mount.Amount - kept, toKeep);
                 if (keep <= 0)
                     continue;
-                _keptMounts[mount.Name] = kept + keep;
+                _keptMounts[mount.Key] = kept + keep;
                 toKeep -= keep;
                 AutoTraderHelpers.PrintDebugMessage(" - keeping " + keep.ToString() + " " + mount.Name + " " + reason);
             }
@@ -396,17 +419,20 @@ namespace AutoTrader
             // Loop through all items of merchant
             for (int itemId = 0; itemId < _logicConnector.GetMerchantItemRosterSize(); itemId++)
             {
-                AutoTraderHelpers.PrintDebugMessage("-------------------------------------------------------------------");
-                AutoTraderHelpers.PrintDebugMessage(" - current item ID: " + itemId.ToString());
                 _logicConnector.SetCurrentElementById(itemId);
 
                 // Price info is logged before filtering, so skipped items show it too
                 int buyoutPrice = _logicConnector.GetItemPrice();
                 PriceInfo prices = GetPrices();
-                // Expected profit per item when sold elsewhere
-                float profit = GetExpectedSellPrice(prices) - (float)buyoutPrice;
-                AutoTraderHelpers.PrintDebugMessage(" - profit per item: " + profit.ToString());
-                AutoTraderHelpers.PrintDebugMessage(" - profit per 10 weight: " + GetProfitPerTenWeight(profit).ToString());
+                // 调试关闭时不拼字符串、不算重量：这段在每件货物上都会执行。
+                if (AutoTraderConfig.DebugMode)
+                {
+                    float profit = GetExpectedSellPrice(prices) - (float)buyoutPrice;
+                    AutoTraderHelpers.PrintDebugMessage("-------------------------------------------------------------------");
+                    AutoTraderHelpers.PrintDebugMessage(" - current item ID: " + itemId.ToString());
+                    AutoTraderHelpers.PrintDebugMessage(" - profit per item: " + profit.ToString());
+                    AutoTraderHelpers.PrintDebugMessage(" - profit per 10 weight: " + GetProfitPerTenWeight(profit).ToString());
+                }
 
                 if (filterFunc())
                 {
@@ -418,10 +444,12 @@ namespace AutoTrader
                 candidates.Add(new BuyCandidate
                 {
                     Name = _logicConnector.GetItemName(),
+                    Key = _logicConnector.GetCurrentElementKey(),
                     Element = _logicConnector.GetCurrentElement(),
                     Prices = prices,
                     Amount = _logicConnector.GetItemAmount(),
-                    OwnAmount = _logicConnector.GetItemAmountInPlayerRoster()
+                    OwnAmount = _logicConnector.GetItemAmountInPlayerRoster(),
+                    Price = buyoutPrice
                 });
             }
 
@@ -434,8 +462,9 @@ namespace AutoTrader
                 float bestScore = 0.0f;
                 foreach (var candidate in candidates)
                 {
-                    _logicConnector.SetCurrentElement(candidate.Element);
-                    int price = _logicConnector.GetCostOfRosterElement();
+                    // 价格按候选缓存：购买一件物品不会改变其他物品的单价，
+                    // 避免每买一件都把所有候选的 GetCostOfRosterElement 重新调一遍。
+                    int price = candidate.Price;
                     float score = GetBuyScore(GetExpectedSellPrice(candidate.Prices) - (float)price, price);
                     if (best == null || score > bestScore)
                     {
@@ -444,15 +473,20 @@ namespace AutoTrader
                     }
                 }
 
-                AutoTraderHelpers.PrintDebugMessage("-------------------------------------------------------------------");
-                AutoTraderHelpers.PrintDebugMessage(" - current item Name: " + best.Name + " (score " + bestScore.ToString() + ")");
-                PrintPrices(best.Prices);
-                _logicConnector.SetCurrentElementByName(best.Name);
+                if (AutoTraderConfig.DebugMode)
+                {
+                    AutoTraderHelpers.PrintDebugMessage("-------------------------------------------------------------------");
+                    AutoTraderHelpers.PrintDebugMessage(" - current item Name: " + best.Name + " (score " + bestScore.ToString() + ")");
+                    PrintPrices(best.Prices);
+                }
+                // 按 key + 元素定位，而不是按名称（同名不同品质会买错物品）。
+                _logicConnector.SetCurrentElement(best.Element);
 
                 int buyout_price = 0;
                 if (best.Amount > 0 && CanBuy(best.Prices, best.Amount, best.OwnAmount, out buyout_price))
                 {
                     ProcessTransaction(buyout_price);
+                    best.Price = buyout_price;
                     best.Amount--;
                     best.OwnAmount++;
                     if (best.Amount <= 0)
@@ -481,7 +515,9 @@ namespace AutoTrader
                 spaceShare = _availableInventoryCapacity > 0 ? weight / _availableInventoryCapacity : float.MaxValue;
             }
             float share = Math.Max(Math.Max(goldShare, spaceShare), 0.000001f);
-            return profit / share;
+            float score = profit / share;
+            if (float.IsNaN(score) || float.IsInfinity(score)) { return float.MinValue / 4f; }
+            return score;
         }
 
         private static float GetExpectedSellPrice(PriceInfo prices)
@@ -510,7 +546,7 @@ namespace AutoTrader
                     continue;
                 if (_logicConnector.IsWarMount() ? !AutoTraderConfig.MountTroopsWarValue : !AutoTraderConfig.MountTroopsValue)
                     continue;
-                mountList.Add(new KeyValuePair<string, int>(_logicConnector.GetItemName(), _logicConnector.GetItemPrice()));
+                mountList.Add(new KeyValuePair<string, int>(_logicConnector.GetCurrentElementKey(), _logicConnector.GetItemPrice()));
             }
 
             // Cheapest first
@@ -522,8 +558,8 @@ namespace AutoTrader
                     break;
 
                 AutoTraderHelpers.PrintDebugMessage("-------------------------------------------------------------------");
-                AutoTraderHelpers.PrintDebugMessage(" - current mount: " + element.Key);
-                _logicConnector.SetCurrentElementByName(element.Key);
+                _logicConnector.SetCurrentElementByKey(element.Key);
+                AutoTraderHelpers.PrintDebugMessage(" - current mount: " + _logicConnector.GetItemName());
                 int amount = _logicConnector.GetItemAmount();
 
                 while (_mountSurplus < 0 && amount > 0)
@@ -568,7 +604,7 @@ namespace AutoTrader
                 return true;
             }
             // Resupply ignores the "Trade Goods" buy toggle, but never buys back what was just sold
-            if (_soldItems.Exists(x => x == _logicConnector.GetItemName()))
+            if (_soldItems.Exists(x => x == _logicConnector.GetCurrentElementKey()))
             {
                 AutoTraderHelpers.PrintDebugMessage(" - skipping because it was sold in this trade");
                 return true;
@@ -690,24 +726,29 @@ namespace AutoTrader
 
         private void ProcessTransaction(int buyoutPrice)
         {
-            AutoTraderHelpers.PrintDebugMessage("### Processing transaction ###");
+            if (AutoTraderConfig.DebugMode)
+            {
+                AutoTraderHelpers.PrintDebugMessage("### Processing transaction ###");
+            }
             // Update available gold
             _availablePlayerGold += _logicConnector.IsBuying ? -buyoutPrice : buyoutPrice;
             _availableMerchantGold += _logicConnector.IsBuying ? buyoutPrice : -buyoutPrice;
 
             // Mark the item + 累计明细
+            // 去重集合存 key（Item.StringId + Modifier.StringId）：同名不同品质互不干扰。
             string name = _logicConnector.GetItemName();
+            string key = _logicConnector.GetCurrentElementKey();
             if (_logicConnector.IsBuying)
             {
-                if (!_boughtItems.Exists(x => x == name))
-                    _boughtItems.Add(name);
+                if (!_boughtItems.Exists(x => x == key))
+                    _boughtItems.Add(key);
                 Accumulate(_buyDetails, name, buyoutPrice);
                 _totalSpent += buyoutPrice;
             }
             else
             {
-                if (!_soldItems.Exists(x => x == name))
-                    _soldItems.Add(name);
+                if (!_soldItems.Exists(x => x == key))
+                    _soldItems.Add(key);
                 Accumulate(_sellDetails, name, buyoutPrice);
                 _totalEarned += buyoutPrice;
             }
@@ -744,7 +785,7 @@ namespace AutoTrader
         /// </summary>
         private void ReportTradeSummary()
         {
-            if (!AutoTradeSettings.Instance.ShowTradeSummary)
+            if (!AutoTradeSettings.SafeInstance.ShowTradeSummary)
                 return;
             if (_totalSpent == 0 && _totalEarned == 0)
                 return;
@@ -765,7 +806,10 @@ namespace AutoTrader
         {
             const int MaxLines = 5;
             foreach (var e in entries.Take(MaxLines))
-                AutoTraderHelpers.PrintMessage("[自动交易] " + label + " " + e.Name + " ×" + e.Count + "，共 " + e.Total + " 第纳尔（单价约 " + (e.Total / e.Count) + "）");
+            {
+                float unitPrice = e.Count > 0 ? (float)e.Total / e.Count : 0f;
+                AutoTraderHelpers.PrintMessage("[自动交易] " + label + " " + e.Name + " ×" + e.Count + "，共 " + e.Total + " 第纳尔（单价约 " + unitPrice.ToString("0.##") + "）");
+            }
             if (entries.Count > MaxLines)
             {
                 int restCount = 0, restTotal = 0;
@@ -818,7 +862,7 @@ namespace AutoTrader
             if (AutoTraderSpecialRules.CheckBuyResupplyHardwoodRule(_logicConnector, ownAmount))
             {
                 // Hardwood to keep has its own price threshold, which also applies with green/red-based trading
-                float priceFactor = (float)buyoutPrice / prices.AverageBuyPrice;
+                float priceFactor = (float)buyoutPrice / SafeAverage(prices.AverageBuyPrice);
                 AutoTraderHelpers.PrintDebugMessage(" - price factor: " + priceFactor.ToString());
                 if (priceFactor > (float)AutoTraderConfig.HardwoodBuyThresholdValue / 100.0f)
                 {
@@ -862,8 +906,9 @@ namespace AutoTrader
             // Workshop inputs bypass the profit thresholds (supplemental optimization):
             // keeping local workshops supplied is worth more than immediate resale profit.
             bool workshopInput = _logicConnector.IsWorkshopInputItem();
-            // Price niveau: pay at most X% of what it typically sells for elsewhere, or make enough gold per item
-            if (!workshopInput && !IsBuyPriceOrProfitAcceptable(prices, buyoutPrice))
+            // Price niveau: pay at most X% of what it typically sells for elsewhere, or make enough gold per item.
+            // 工坊原料只放宽「最低利润」，不放宽价格上限：旧实现两者都跳过，会在任意高价买入原料。
+            if (!IsBuyPriceOrProfitAcceptable(prices, buyoutPrice))
                 return false;
             if (!workshopInput && !IsBuyProfitAcceptable(averageSellPrice, buyoutPrice))
                 return false;
@@ -895,6 +940,15 @@ namespace AutoTrader
         /// Profit scaled to 10 units of inventory weight, so light goods are compared fairly with heavy ones.
         /// Horses and livestock don't use inventory capacity, so they count as weighing 10 (profit per item).
         /// </summary>
+        /// <summary>
+        /// 均价可能为 0（fallback 的物品基础价值为 0 等）。0 作除数会产生 Infinity/NaN，
+        /// 让阈值判断和排序行为失控，这里统一兜底为 1。
+        /// </summary>
+        private static float SafeAverage(float value)
+        {
+            return value > 0.0001f ? value : 1f;
+        }
+
         private float GetProfitPerTenWeight(float profit)
         {
             float weight = 10.0f;
@@ -963,7 +1017,7 @@ namespace AutoTrader
             else
             {
                 // Check threshold
-                float priceFactor = (float)buyoutPrice / averagePrice;
+                float priceFactor = (float)buyoutPrice / SafeAverage(averagePrice);
                 AutoTraderHelpers.PrintDebugMessage(" - price factor: " + priceFactor.ToString());
                 if (priceFactor > (float)AutoTraderConfig.BuyThresholdValue / 100.0f)
                 {
@@ -1019,16 +1073,17 @@ namespace AutoTrader
                 // Keep the cheapest war mounts for troop upgrades and riding horses for men on foot and as spare horses (see ReserveCheapestMounts)
                 int keptMounts;
                 if (!_logicConnector.UseCargoHold && _logicConnector.IsMount()
-                    && _keptMounts.TryGetValue(_logicConnector.GetItemName(), out keptMounts) && amount <= keptMounts)
+                    && _keptMounts.TryGetValue(_logicConnector.GetCurrentElementKey(), out keptMounts) && amount <= keptMounts)
                 {
                     AutoTraderHelpers.PrintDebugMessage("- do not sell because we keep " + keptMounts.ToString() + " of this horse for troop upgrades, men on foot and spare horses");
                     return false;
                 }
 
 
-                if (_logicConnector.IsPackAnimal() && AutoTraderConfig.SellHorsesValue)
+                // 卖出驮马由独立开关控制：开启才允许卖，关闭则保留（旧实现条件写反了）。
+                if (_logicConnector.IsPackAnimal() && !AutoTraderConfig.SellHorsesValue)
                 {
-                    AutoTraderHelpers.PrintDebugMessage("- do not sell because its a pack animal");
+                    AutoTraderHelpers.PrintDebugMessage("- do not sell because pack animal selling is disabled");
                     return false;
                 }
             }
@@ -1085,7 +1140,7 @@ namespace AutoTrader
                 if (weighted_profit == 0)
                 {
                     AutoTraderHelpers.PrintDebugMessage(" - no trade rumours!");
-                    float priceFactor = (float)buyoutPrice / averagePrice;
+                    float priceFactor = (float)buyoutPrice / SafeAverage(averagePrice);
                     if (priceFactor <= 1.2f)
                     {
                         AutoTraderHelpers.PrintDebugMessage("- do not sell because price factor is too low: " + priceFactor.ToString());
@@ -1103,7 +1158,7 @@ namespace AutoTrader
             else
             {
                 // Check threshold
-                float priceFactor = (float)buyoutPrice / averagePrice;
+                float priceFactor = (float)buyoutPrice / SafeAverage(averagePrice);
                 if (priceFactor < (float)AutoTraderConfig.SellThresholdValue / 100.0f)
                 {
                     AutoTraderHelpers.PrintDebugMessage("- do not sell because price factor is less than sell threshold: " + priceFactor.ToString());
@@ -1175,8 +1230,8 @@ namespace AutoTrader
         /// </summary>
         private PriceInfo GetPrices()
         {
-            // Keyed by the item ID, since different items can share a display name
-            string itemId = _logicConnector.GetItemId();
+            // Keyed by item + modifier, since the same StringId can have different quality/prices.
+            string itemId = _logicConnector.GetCurrentElementKey();
             PriceInfo prices;
             if (_priceCache.TryGetValue(itemId, out prices))
             {

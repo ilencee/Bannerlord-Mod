@@ -1,7 +1,22 @@
 @echo off
 setlocal
 set "MODDIR=%~dp0"
-set "GAMEDIR=G:\SteamLibrary\steamapps\common\Mount & Blade II Bannerlord"
+set "GAMEDIR="
+
+if not "%~1"=="" (
+    set "GAMEDIR=%~1"
+) else if not "%BANNERLORD_GAME_DIR%"=="" (
+    set "GAMEDIR=%BANNERLORD_GAME_DIR%"
+) else (
+    if exist "G:\SteamLibrary\steamapps\common\Mount & Blade II Bannerlord\bin\Win64_Shipping_Client\TaleWorlds.MountAndBlade.dll" set "GAMEDIR=G:\SteamLibrary\steamapps\common\Mount & Blade II Bannerlord"
+    if not defined GAMEDIR if exist "%ProgramFiles(x86)%\Steam\steamapps\common\Mount & Blade II Bannerlord\bin\Win64_Shipping_Client\TaleWorlds.MountAndBlade.dll" set "GAMEDIR=%ProgramFiles(x86)%\Steam\steamapps\common\Mount & Blade II Bannerlord"
+)
+
+if not defined GAMEDIR (
+    echo [ERROR] Game directory not found. Pass it as the first argument or set BANNERLORD_GAME_DIR.
+    goto :end
+)
+
 set "DST=%GAMEDIR%\Modules\AlwaysDaylight"
 
 echo ============================================================

@@ -27,11 +27,13 @@ namespace AlwaysDaylight
     {
         private const string HarmonyId = "AlwaysDaylight";
         private const string LogFileName = "AlwaysDaylight.log";
+        private const long MaxLogBytes = 5L * 1024L * 1024L;
 
         private static readonly object Sync = new object();
         private static string _logPath;
         private static bool _enabled;
         private static bool _headerWritten;
+        private static int _writeCounter;
 
         // Patch installation results: name -> "OK" / "FAIL: reason"
         private static readonly Dictionary<string, string> PatchResults =
@@ -556,12 +558,39 @@ namespace AlwaysDaylight
             {
                 lock (Sync)
                 {
+                    _writeCounter++;
+                    if ((_writeCounter & 31) == 0)
+                    {
+                        RotateIfNeeded();
+                    }
                     File.AppendAllText(_logPath, text, Encoding.UTF8);
                 }
             }
             catch (Exception e)
             {
                 SafeDebug("[AlwaysDaylight] Diagnostics write failed: " + e.Message);
+            }
+        }
+
+        private static void RotateIfNeeded()
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_logPath) || !File.Exists(_logPath)) { return; }
+                var info = new FileInfo(_logPath);
+                if (!info.Exists || info.Length <= MaxLogBytes) { return; }
+
+                string oldPath = _logPath + ".old";
+                if (File.Exists(oldPath)) { File.Delete(oldPath); }
+                File.Move(_logPath, oldPath);
+                File.WriteAllText(_logPath,
+                    "Log rotated at " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") +
+                    "; previous session moved to " + Path.GetFileName(oldPath) + Environment.NewLine,
+                    Encoding.UTF8);
+            }
+            catch (Exception e)
+            {
+                SafeDebug("[AlwaysDaylight] Diagnostics rotate failed: " + e.Message);
             }
         }
 

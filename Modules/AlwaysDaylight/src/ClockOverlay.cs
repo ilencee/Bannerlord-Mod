@@ -33,8 +33,9 @@ namespace AlwaysDaylight
     /// MapInfoClockPatch. Battle screens have no native info bar, so they keep a
     /// tiny standalone one-line clock.
     ///
-    /// Every operation is wrapped in try/catch and the overlay permanently
-    /// disables itself if anything fails, so UI code can never crash the game.
+    /// Every operation is wrapped in try/catch. A failure temporarily disables the
+    /// overlay and schedules a limited retry, so transient UI errors cannot disable
+    /// the clock for the whole session and cannot crash the game.
     /// </summary>
     internal static class ClockOverlay
     {
@@ -49,6 +50,8 @@ namespace AlwaysDaylight
         // movie 与 ViewModel 就一直挂着，等于每进出一次战斗泄漏一个 movie。
         private static GauntletMovieIdentifier _movieId;
         private static bool _failed;
+        private static long _lastRetryTicks;
+        private static readonly long RetryIntervalTicks = TimeSpan.TicksPerSecond * 5L;
 
         private static string _lastTimeText;
         // The clock shows whole hours; rebuilding its text every frame (60x/s)
@@ -65,13 +68,22 @@ namespace AlwaysDaylight
         internal static void Tick()
         {
             // v0.5：时钟不再依赖 EnableOverride（覆盖范围），只由总开关与 ShowClock 控制。
-            if (!DaylightRuntime.ModEnabled || !DaylightRuntime.ShowClock || _failed)
+            if (!DaylightRuntime.ModEnabled || !DaylightRuntime.ShowClock)
             {
                 if (_layer != null || _viewModel != null)
                 {
                     Detach();
                 }
                 return;
+            }
+
+            if (_failed)
+            {
+                long now = DateTime.UtcNow.Ticks;
+                if (now - _lastRetryTicks < RetryIntervalTicks) { return; }
+                _failed = false;
+                _lastRetryTicks = now;
+                Diagnostics.ClockEvent("retry after previous failure");
             }
 
             try
@@ -99,6 +111,7 @@ namespace AlwaysDaylight
             {
                 Diagnostics.Error("ClockOverlay.Tick", e);
                 _failed = true;
+                _lastRetryTicks = DateTime.UtcNow.Ticks;
                 Detach();
             }
         }
@@ -142,6 +155,7 @@ namespace AlwaysDaylight
             {
                 Diagnostics.Error("ClockOverlay.Attach", e);
                 _failed = true;
+                _lastRetryTicks = DateTime.UtcNow.Ticks;
                 Detach();
             }
         }

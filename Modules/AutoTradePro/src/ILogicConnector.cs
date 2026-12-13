@@ -44,6 +44,8 @@ namespace AutoTrader
         int GetItemAmountInPlayerRoster();
         string GetItemName();
         string GetItemId();
+        /// <summary>Item.StringId + ItemModifier.StringId：同名不同品质的唯一键。</summary>
+        string GetCurrentElementKey();
         float GetItemWeight();
         bool IsWeaponDesignEmpty();
         bool IsPackAnimal();
