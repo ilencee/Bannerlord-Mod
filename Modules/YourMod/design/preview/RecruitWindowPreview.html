@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>boss直聘 · 人才名录（窗口预览）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: #0d0a08;
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Microsoft YaHei", serif;
+    color: #e2d3ac;
+    user-select: none;
+  }
+  .veil { position: fixed; inset: 0; background: rgba(0,0,0,.55); }
+
+  /* ---------- 木质外框 ---------- */
+  .frame {
+    position: relative;
+    width: 1000px; height: 630px;
+    background:
+      linear-gradient(135deg, #4a3626 0%, #2e2015 40%, #3a2a1c 100%);
+    border: 3px solid #6b5236;
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px #17100b, 0 0 0 5px #4a3626, 0 24px 70px rgba(0,0,0,.8), inset 0 0 40px rgba(0,0,0,.6);
+    padding: 16px;
+  }
+  .frame::before, .frame::after {
+    content: ""; position: absolute; width: 26px; height: 26px;
+    border: 2px solid #8d7148; border-radius: 4px;
+  }
+  .frame::before { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+  .frame::after { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+  /* 内嵌面板 */
+  .inner {
+    position: absolute; inset: 16px;
+    background: linear-gradient(180deg, #1c150f 0%, #241a12 100%);
+    border: 2px solid #0e0a07;
+    border-radius: 6px;
+    box-shadow: inset 0 0 26px rgba(0,0,0,.85), inset 0 2px 6px rgba(0,0,0,.9);
+  }
+
+  /* ---------- 顶部标题横幅 ---------- */
+  .banner {
+    position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+    width: 560px; height: 74px;
+    background: linear-gradient(180deg, #3b2b1c 0%, #241a12 100%);
+    border: 2px solid #7a5e3a;
+    border-radius: 0 0 40px 40px / 0 0 18px 18px;
+    box-shadow: 0 6px 14px rgba(0,0,0,.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .banner::before, .banner::after {
+    content: "◆"; position: absolute; top: 26px; color: #a98853; font-size: 16px;
+  }
+  .banner::before { left: 26px; }
+  .banner::after { right: 26px; }
+  .banner h1 {
+    font-size: 27px; font-weight: 600; letter-spacing: 3px;
+    color: #e8c87a;
+    text-shadow: 0 2px 3px #000, 0 0 12px rgba(232,200,122,.25);
+  }
+
+  /* ---------- 主体布局 ---------- */
+  .body {
+    position: absolute; inset: 44px 14px 14px 14px;
+    display: flex; gap: 14px;
+  }
+
+  /* 左侧 tab 侧边栏 */
+  .sidebar {
+    width: 215px; flex: 0 0 215px;
+    display: flex; flex-direction: column; gap: 5px;
+    padding-top: 4px;
+  }
+  .side-title {
+    text-align: center; font-size: 16px; color: #b9975c;
+    letter-spacing: 2px; padding: 4px 0 10px;
+    border-bottom: 1px solid #4a3626; margin-bottom: 6px;
+  }
+  .tab {
+    height: 48px; flex: 0 0 48px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; letter-spacing: 1px;
+    color: #a6926c;
+    background: linear-gradient(180deg, #2b2016 0%, #1d150f 100%);
+    border: 1px solid #4a3626;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all .15s;
+    position: relative;
+  }
+  .tab:hover { color: #e8c87a; border-color: #8d7148; }
+  .tab.active {
+    color: #f4dda0; font-weight: 600;
+    background: linear-gradient(180deg, #5c4429 0%, #3d2c1c 100%);
+    border-color: #c9a961;
+    box-shadow: inset 0 0 12px rgba(232,200,122,.18), 0 0 8px rgba(201,169,97,.25);
+  }
+  .tab.active::before { content: ""; position: absolute; left: -1px; top: 8px; bottom: 8px; width: 3px; background: #e8c87a; border-radius: 2px; }
+  .hint {
+    margin-top: 14px; padding: 10px;
+    font-size: 13px; line-height: 1.6; color: #8c7b5e;
+    border-top: 1px solid #4a3626;
+  }
+
+  /* 竖向分隔 */
+  .divider { width: 6px; flex: 0 0 6px; background: linear-gradient(180deg, transparent, #6b5236 10%, #6b5236 90%, transparent); border-radius: 3px; }
+
+  /* 右侧内容 */
+  .content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .status {
+    height: 40px; flex: 0 0 40px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #c9b98c;
+    border-bottom: 1px solid #4a3626; margin-bottom: 10px;
+  }
+  .status b { color: #e8c87a; font-weight: 600; }
+  .split { flex: 1; display: flex; gap: 12px; min-height: 0; }
+
+  /* 名录列表 */
+  .roster {
+    width: 340px; flex: 0 0 340px;
+    max-height: 440px; overflow-y: auto; padding: 6px;
+    background: rgba(13,9,6,.8);
+    border: 2px solid #3d2c1c; border-radius: 5px;
+  }
+  .roster::-webkit-scrollbar { width: 8px; }
+  .roster::-webkit-scrollbar-thumb { background: #5c4429; border-radius: 4px; }
+  .roster::-webkit-scrollbar-track { background: #17100b; }
+  .person {
+    height: 52px; margin-bottom: 3px; padding: 0 12px;
+    display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(180deg, #241a12 0%, #1b1410 100%);
+    border: 1px solid #3d2c1c; border-radius: 4px;
+    cursor: pointer; transition: all .12s;
+    position: relative;
+  }
+  .person:hover { border-color: #8d7148; background: linear-gradient(180deg, #2e2116 0%, #211810 100%); }
+  .person.sel {
+    background: linear-gradient(180deg, #4a3622 0%, #322315 100%);
+    border-color: #c9a961;
+    box-shadow: inset 0 0 14px rgba(232,200,122,.15);
+  }
+  .person.sel::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; background: #e8c87a; border-radius: 2px; }
+  .p-name { width: 140px; flex: 0 0 140px; font-size: 15px; color: #e2d3ac; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .person.sel .p-name { color: #f4dda0; }
+  .p-origin { flex: 1; min-width: 78px; font-size: 13px; color: #8c7b5e; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .p-culture { width: 68px; flex: 0 0 68px; font-size: 12px; color: #9a8a6a; text-align: right; }
+  .p-score { font-size: 19px; color: #c9a961; font-weight: 600; width: 40px; flex: 0 0 40px; text-align: right; }
+
+  /* 详情面板 */
+  .detail {
+    flex: 1; min-width: 0;
+    background: rgba(13,9,6,.8);
+    border: 2px solid #3d2c1c; border-radius: 5px;
+    padding: 14px 16px;
+    display: flex; flex-direction: column;
+  }
+  .d-title { font-size: 22px; color: #e8c87a; letter-spacing: 1px; margin-bottom: 4px; }
+  .d-sub { font-size: 14px; color: #a6926c; margin-bottom: 4px; }
+  .d-summary { font-size: 14px; color: #9fb08a; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #3d2c1c; }
+  .skills {
+    flex: 1;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 72px; gap: 8px; align-content: start;
+  }
+  .skill {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.025);
+    border: 1px solid #3d2c1c; border-radius: 5px;
+  }
+  .skill.highlight { border-color: #c9a961; box-shadow: inset 0 0 10px rgba(232,200,122,.12); }
+  .skill-icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: #f0e4c8;
+    border: 2px solid rgba(0,0,0,.4);
+    box-shadow: inset 0 0 10px rgba(0,0,0,.4), 0 2px 4px rgba(0,0,0,.5);
+    margin-bottom: 4px;
+  }
+  .skill-val { font-size: 17px; color: #e2d3ac; font-weight: 600; }
+  .skill.highlight .skill-val { color: #f4dda0; }
+  .skill-name { font-size: 12px; color: #8c7b5e; }
+
+  /* 底部按钮 */
+  .actions { display: flex; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #3d2c1c; }
+  .btn {
+    height: 46px; padding: 0 26px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; letter-spacing: 1px; cursor: pointer;
+    border-radius: 4px; transition: all .15s;
+    font-family: inherit;
+  }
+  .btn-primary {
+    flex: 1;
+    color: #f6e6bd;
+    background: linear-gradient(180deg, #5c4429 0%, #3d2c1c 100%);
+    border: 1px solid #a98853;
+    box-shadow: inset 0 0 12px rgba(232,200,122,.12);
+  }
+  .btn-primary:hover { background: linear-gradient(180deg, #6d5231 0%, #4a3622 100%); border-color: #e8c87a; }
+  .btn-ghost { color: #a6926c; background: linear-gradient(180deg, #2b2016 0%, #1d150f 100%); border: 1px solid #4a3626; }
+  .btn-ghost:hover { color: #e2d3ac; border-color: #8d7148; }
+  .tip { position: absolute; bottom: -22px; width: 100%; text-align: center; font-size: 12px; color: #6b5c40; }
+</style>
+</head>
+<body>
+<div class="veil"></div>
+<div class="frame">
+  <div class="banner"><h1>boss直聘 · 人才名录</h1></div>
+  <div class="inner">
+    <div class="body">
+
+      <div class="sidebar">
+        <div class="side-title">人才类型</div>
+        <div class="tab active" data-cat="0">不限类型</div>
+        <div class="tab" data-cat="1">近战强者</div>
+        <div class="tab" data-cat="2">远程好手</div>
+        <div class="tab" data-cat="3">骑术高手</div>
+        <div class="tab" data-cat="4">医术人才</div>
+        <div class="tab" data-cat="5">商贸人才</div>
+        <div class="tab" data-cat="6">侦察人才</div>
+        <div class="hint" id="hint">从名录中选择一位人才，查看其全部技能。综合分为 8 项主要技能之和。</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="content">
+        <div class="status" id="status"></div>
+        <div style="text-align:right; margin:-34px 6px 6px 0;">
+          <button class="btn btn-ghost" id="btnNearby" style="height:30px;padding:0 14px;font-size:14px;">仅看附近</button>
+        </div>
+        <div class="split">
+          <div class="roster" id="roster"></div>
+          <div class="detail">
+            <div class="d-title" id="dTitle">人才详情</div>
+            <div class="d-sub" id="dSub">选择左侧人才</div>
+            <div class="d-summary" id="dSummary"></div>
+            <div class="skills" id="skills"></div>
+            <div class="actions">
+              <button class="btn btn-primary" id="btnRecruit">交谈招募</button>
+              <button class="btn btn-ghost" id="btnClose">关闭</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="tip">网页模拟 · 交互可点（左侧类型 / 名录选择）</div>
+</div>
+
+<script>
+const SKILLS = [
+  {id:"OneHanded", name:"单手", color:"#8c4a3a"},
+  {id:"TwoHanded", name:"双手", color:"#7a3f30"},
+  {id:"Polearm", name:"长柄", color:"#6b5a2e"},
+  {id:"Bow", name:"弓箭", color:"#4a6b3a"},
+  {id:"Riding", name:"骑术", color:"#3a5a7a"},
+  {id:"Medicine", name:"医术", color:"#4a7a6a"},
+  {id:"Trade", name:"交易", color:"#7a6a3a"},
+  {id:"Scouting", name:"侦察", color:"#5a4a7a"}
+];
+
+/* 真实数据：骑砍2 流浪者同伴（绰号/文化/技能范围取中值），来源 gamerofpassion.com 攻略读取游戏 v1.4.8 角色文件；
+   城镇名为游戏 ModuleData/settlements.xml 官方中文，文化按同伴对应文化配置。
+   技能顺序：单手 双手 长柄 弓 骑术 医术 交易 侦察 */
+const people = [
+  {name:"阿希莎·剑士", origin:"代尔·哈瓦", culture:"阿塞莱", age:32, level:12, dist:0, local:true,  v:[167,107,97,40,60,50,70,60]},
+  {name:"乌勒曼·碎颅者", origin:"乌斯托科", culture:"斯特吉亚", age:28, level:11, dist:0, local:true,  v:[97,167,117,40,60,50,60,55]},
+  {name:"普拉敦提娅·医师", origin:"拉革塔", culture:"帝国", age:30, level:11, dist:0, local:true,  v:[50,45,50,40,60,167,70,40]},
+  {name:"扎喀尼斯·香料商", origin:"萨赫勒", culture:"阿塞莱", age:33, level:12, dist:87, local:false, v:[60,50,55,40,92,50,157,60]},
+  {name:"济拉·疾风", origin:"哈坤", culture:"库赛特", age:21, level:10, dist:110, local:false, v:[60,50,55,107,152,50,60,157]},
+  {name:"罗兰·鹰眼", origin:"阿契赛尔", culture:"库赛特", age:25, level:11, dist:133, local:false, v:[50,45,50,172,60,50,60,112]},
+  {name:"法戎·追踪者", origin:"费顿", culture:"瓦兰迪亚", age:27, level:10, dist:0, local:true,  v:[70,60,65,117,127,50,60,157]},
+  {name:"阿丽真·医者", origin:"德鲁伊莫尔", culture:"巴旦尼亚", age:29, level:10, dist:179, local:false, v:[60,50,55,45,50,162,60,82]},
+  {name:"波法利奥斯·铁匠", origin:"奥曼法德", culture:"瓦兰迪亚", age:34, level:13, dist:202, local:false, v:[70,60,65,45,60,50,112,55]},
+  {name:"尼卡索耳·学者", origin:"瓦拉戈斯", culture:"帝国", age:28, level:11, dist:225, local:false, v:[50,45,50,40,60,120,70,90]},
+  {name:"米兰卡·王子", origin:"突比力斯", culture:"阿塞莱", age:30, level:12, dist:248, local:false, v:[95,80,85,50,122,60,90,60]},
+  {name:"多拉提拉·猎人", origin:"潘德拉克", culture:"巴旦尼亚", age:26, level:10, dist:271, local:false, v:[75,60,70,150,60,55,60,120]},
+  {name:"伊翁娜·流浪者", origin:"罗卡那", culture:"帝国", age:24, level:9,  dist:294, local:false, v:[60,50,55,97,117,50,60,157]},
+  {name:"岁仑·大胡子", origin:"涅夫扬斯克", culture:"斯特吉亚", age:27, level:9, dist:317, local:false, v:[85,70,80,40,70,90,60,110]},
+  {name:"革耳马娜·匠人", origin:"萨赫勒", culture:"阿塞莱", age:31, level:12, dist:340, local:false, v:[60,50,55,45,60,50,100,70]}
+];
+
+/* 类型筛选阈值（按真实同伴技能范围设定） */
+const catMap = {
+  0: ()=>true,
+  1: p=>Math.max(p.v[0],p.v[1],p.v[2])>=150,
+  2: p=>p.v[3]>=140,
+  3: p=>p.v[4]>=140,
+  4: p=>p.v[5]>=150,
+  5: p=>p.v[6]>=140,
+  6: p=>p.v[7]>=140
+};
+
+let cat = 0, selected = null, nearbyOnly = false;
+const NEARBY_DIST = 150;
+const roster = document.getElementById("roster");
+const skillsEl = document.getElementById("skills");
+const statusEl = document.getElementById("status");
+
+function bestSkill(p){ let bi=0; for(let i=1;i<p.v.length;i++) if(p.v[i]>p.v[bi]) bi=i; return bi; }
+function overall(p){ return p.v.reduce((a,b)=>a+b,0); }
+function filtered(){ return people.filter(p=>catMap[cat](p) && (!nearbyOnly || p.dist<=NEARBY_DIST)); }
+
+function renderRoster(){
+  const list = filtered();
+  roster.innerHTML = "";
+  list.forEach((p,i)=>{
+    const el = document.createElement("div");
+    el.className = "person" + (selected===p ? " sel":"");
+    el.innerHTML =
+      '<div class="p-name">'+p.name+'</div>'+
+      '<div class="p-origin">'+p.origin+'</div>'+
+      '<div class="p-culture">'+p.culture+'</div>'+
+      '<div class="p-score">'+overall(p)+'</div>';
+    el.onclick = ()=>{ selected = p; renderRoster(); renderDetail(); };
+    roster.appendChild(el);
+  });
+  statusEl.innerHTML = '类型：<b>'+document.querySelector('.tab.active').textContent+'</b> · 名录 '+list.length+' 人'+(nearbyOnly?'（附近150内）':'（全图）')+' · 同伴 2/8';
+}
+
+function renderDetail(){
+  if(!selected){
+    document.getElementById("dTitle").textContent = "人才详情";
+    document.getElementById("dSub").textContent = "选择左侧人才";
+    document.getElementById("dSummary").textContent = "";
+    skillsEl.innerHTML = "";
+    return;
+  }
+  const p = selected, bi = bestSkill(p);
+  document.getElementById("dTitle").textContent = p.name;
+  document.getElementById("dSub").textContent = p.origin+" · "+p.culture+" · "+p.age+"岁 · Lv"+p.level;
+  var rank = people.slice().sort((a,b)=>overall(b)-overall(a)).indexOf(p)+1;
+  document.getElementById("dSummary").textContent = p.origin+" · "+p.culture+" · 综合评分 "+overall(p)+" · 全名录第 "+rank+" 名";
+  skillsEl.innerHTML = "";
+  SKILLS.forEach((s,i)=>{
+    const el = document.createElement("div");
+    el.className = "skill" + (i===bi ? " highlight":"");
+    el.innerHTML =
+      '<div class="skill-icon" style="background:'+s.color+'">'+s.name+'</div>'+
+      '<div class="skill-val">'+p.v[i]+'</div>'+
+      '<div class="skill-name">'+s.name+'</div>';
+    skillsEl.appendChild(el);
+  });
+}
+
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick = ()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    cat = parseInt(t.dataset.cat);
+    selected = null;
+    renderRoster(); renderDetail();
+  };
+});
+
+document.getElementById("btnNearby").onclick = ()=>{
+  nearbyOnly = !nearbyOnly;
+  document.getElementById("btnNearby").style.color = nearbyOnly ? "#f4dda0" : "";
+  document.getElementById("btnNearby").style.borderColor = nearbyOnly ? "#c9a961" : "";
+  selected = null;
+  renderRoster(); renderDetail();
+};
+document.getElementById("btnRecruit").onclick = ()=>{
+  if(!selected){ alert("请先从名录中选择一位人才"); return; }
+  alert("关闭窗口 → 打开与「"+selected.name+"」的原版招募对话（谈价→入队）\n（该人才在"+(selected.local?"本地":"外地 "+selected.origin)+"，原版招募对话不要求在当地）");
+};
+document.getElementById("btnClose").onclick = ()=>{ document.body.style.opacity="0.3"; };
+
+renderRoster();
+renderDetail();
+</script>
+</body>
+</html>

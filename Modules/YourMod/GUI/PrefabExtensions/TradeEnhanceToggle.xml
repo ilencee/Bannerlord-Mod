@@ -1,0 +1,14 @@
+<ListPanel Id="TradeEnhanceModePanel" WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="44" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="150" IsVisible="@IsTrading" StackLayout.LayoutMethod="HorizontalLeftToRight">
+  <Children>
+    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="100" Brush="ButtonBrush2" ButtonType="Radio" IsSelected="@IsSellMode" Command.Click="ExecuteSetSellMode" MarginRight="8">
+      <Children>
+        <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="InventoryHeaderFontBrush" Brush.FontSize="20" Text="@SellModeText" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Children>
+    </ButtonWidget>
+    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="100" Brush="ButtonBrush2" ButtonType="Radio" IsSelected="@IsDonateMode" Command.Click="ExecuteSetDonateMode">
+      <Children>
+        <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="InventoryHeaderFontBrush" Brush.FontSize="20" Text="@DonateModeText" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Children>
+    </ButtonWidget>
+  </Children>
+</ListPanel>

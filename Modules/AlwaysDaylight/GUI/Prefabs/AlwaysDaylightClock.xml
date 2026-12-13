@@ -1,0 +1,16 @@
+<Prefab>
+  <Window>
+    <TextWidget Id="AlwaysDaylightClockRoot"
+                DoNotAcceptEvents="true"
+                WidthSizePolicy="Fixed"
+                HeightSizePolicy="Fixed"
+                SuggestedWidth="80"
+                SuggestedHeight="30"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                MarginRight="18"
+                MarginBottom="10"
+                Brush="AlwaysDaylight.Time"
+                Text="@TimeText" />
+  </Window>
+</Prefab>

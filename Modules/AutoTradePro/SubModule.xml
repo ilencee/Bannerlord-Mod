@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/BUTR/Bannerlord.XmlSchemas/master/SubModule.xsd">
+  <Id value="AutoTradePro" />
+  <Name value="Auto Trade Pro" />
+  <Version value="v0.1.0" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+
+  <DependedModules>
+    <DependedModule Id="Native" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="Bannerlord.Harmony" Optional="false" />
+    <DependedModule Id="Bannerlord.ButterLib" Optional="false" />
+    <DependedModule Id="Bannerlord.MBOptionScreen" Optional="false" />
+    <DependedModule Id="CargoHolds" Optional="true" />
+  </DependedModules>
+
+  <!-- 显式加载顺序：MCM/Harmony/ButterLib 必须先初始化，否则 OnSubModuleLoad 阶段读设置会得到 null。
+       属性名小写 id/order/version，照 YourMod 已验证的社区标准写法。 -->
+  <DependedModuleMetadatas>
+    <DependedModuleMetadata id="Bannerlord.Harmony" order="LoadBeforeThis" version="v2.4.2.248" />
+    <DependedModuleMetadata id="Bannerlord.ButterLib" order="LoadBeforeThis" />
+    <DependedModuleMetadata id="Bannerlord.MBOptionScreen" order="LoadBeforeThis" version="v5.13.1" />
+  </DependedModuleMetadatas>
+
+  <SubModules>
+    <SubModule>
+      <Name value="AutoTradePro" />
+      <DLLName value="AutoTradePro.dll" />
+      <SubModuleClassType value="AutoTrader.AutoTraderSubModule" />
+      <Tags>
+        <Tag key="DedicatedServerType" value="none" />
+        <Tag key="IsNoRenderModeElement" value="false" />
+      </Tags>
+    </SubModule>
+  </SubModules>
+
+  <Xmls>
+  </Xmls>
+</Module>

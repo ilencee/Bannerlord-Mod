@@ -1,0 +1,192 @@
+AlwaysDaylight|AlwaysDaylight.dll|1.2.2.0|ILOnly|MCMv5=5.13.1.0,0Harmony=2.4.2.0
+ArenaOverhaulRedux|ArenaOverhaulRedux.v1.4.7.dll|1.5.7.1|ILOnly|Bannerlord.UIExtenderEx=3.0.3.0,0Harmony=2.4.2.0,MCMv5=5.13.1.0
+ArenaOverhaulRedux|ArenaOverhaulRedux.v1.4.8.dll|1.5.7.1|ILOnly|Bannerlord.UIExtenderEx=3.0.3.0,0Harmony=2.4.2.0,MCMv5=5.13.1.0
+ArenaOverhaulRedux|ArenaOverhaulRedux.v1.5.7.dll|1.5.7.1|ILOnly|Bannerlord.UIExtenderEx=3.0.3.0,0Harmony=2.4.2.0,MCMv5=5.13.1.0
+ArenaOverhaulRedux|Bannerlord.ModuleLoader.ArenaOverhaulRedux.dll|1.0.1.50|ILOnly|0Harmony=2.2.2.0
+AutoTradePro|AutoTradePro.dll|1.0.0.0|ILOnly|MCMv5=5.13.1.0
+AutoTrader|AutoTrader.dll|0.0.0.0|ILOnly|
+Bannerlord.ButterLib|Bannerlord.ButterLib.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.0.0.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.0.1.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.0.2.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.0.3.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.1.0.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.1.1.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.1.2.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.1.3.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.1.4.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.1.5.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.1.6.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.2.10.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.2.11.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.2.12.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.2.4.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.2.5.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.2.6.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.2.7.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.2.8.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.2.9.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.3.10.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.3.11.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.3.12.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.3.13.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.3.14.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.3.15.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.3.4.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.3.5.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.3.6.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.3.7.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.3.8.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.3.9.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.4.0.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.4.1.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.4.2.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.4.3.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.4.4.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.4.5.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.4.6.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.4.7.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.4.8.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|Bannerlord.ButterLib.Implementation.1.5.1.dll|2.12.0.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.ButterLib|BUTR.CrashReport.dll|14.0.0.99|ILOnly|0Harmony=2.3.3.0
+Bannerlord.ButterLib|BUTR.CrashReport.Models.dll|14.0.0.99|ILOnly|
+Bannerlord.ButterLib|BUTR.CrashReport.Renderer.Html.dll|14.0.0.99|ILOnly|
+Bannerlord.ButterLib|BUTR.CrashReport.Renderer.ImGui.dll|14.0.0.99|ILOnly|
+Bannerlord.ButterLib|BUTR.CrashReport.Renderer.WinForms.dll|14.0.0.99|ILOnly|
+Bannerlord.ButterLib|BUTR.CrashReport.Renderer.Zip.dll|14.0.0.99|ILOnly|
+Bannerlord.ButterLib|cimgui.dll|ERR|BadImageFormatException
+Bannerlord.ButterLib|glfw3.dll|ERR|BadImageFormatException
+Bannerlord.ButterLib|Microsoft.Bcl.HashCode.dll|1.0.0.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|Microsoft.Extensions.DependencyInjection.Abstractions.dll|2.0.0.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|Microsoft.Extensions.DependencyInjection.dll|2.0.0.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|Microsoft.Extensions.Logging.Abstractions.dll|2.0.0.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|Microsoft.Extensions.Logging.dll|2.0.0.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|Microsoft.Extensions.Options.dll|2.0.0.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|Microsoft.Extensions.Primitives.dll|2.0.0.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|Serilog.dll|2.0.0.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|Serilog.Extensions.Logging.dll|2.0.0.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|Serilog.Sinks.File.dll|5.0.0.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|System.Buffers.dll|4.0.3.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|System.Collections.Immutable.dll|1.2.5.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|System.Memory.dll|4.0.1.1|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|System.Numerics.Vectors.dll|4.1.4.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|System.Reflection.Metadata.dll|1.4.5.0|ILOnly, StrongNameSigned|
+Bannerlord.ButterLib|System.Runtime.CompilerServices.Unsafe.dll|4.0.4.1|ILOnly, StrongNameSigned|
+Bannerlord.Harmony|0Harmony.dll|2.4.3.0|ILOnly|
+Bannerlord.Harmony|Bannerlord.Harmony.dll|2.4.3.251|ILOnly|0Harmony=2.4.3.0
+Bannerlord.Harmony|MonoMod.Backports.dll|1.1.2.0|ILOnly|
+Bannerlord.Harmony|MonoMod.Core.dll|1.3.6.0|ILOnly|
+Bannerlord.Harmony|MonoMod.Iced.dll|1.21.0.0|ILOnly|
+Bannerlord.Harmony|MonoMod.ILHelpers.dll|1.1.0.0|ILOnly|
+Bannerlord.Harmony|MonoMod.Utils.dll|25.0.14.0|ILOnly|
+Bannerlord.Harmony|System.ValueTuple.dll|4.0.3.0|ILOnly, StrongNameSigned|
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.0.0.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.0.1.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.0.2.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.0.3.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.1.0.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.1.1.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.1.2.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.1.3.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.1.4.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.1.5.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.1.6.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.2.10.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.2.11.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.2.12.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.2.6.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.2.7.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.2.8.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.2.9.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.3.10.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.3.11.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.3.12.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.3.13.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.3.14.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.3.15.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.3.4.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.3.5.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.3.6.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.3.7.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.3.8.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.3.9.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.4.5.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.4.6.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.4.7.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.4.8.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.5.3.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.5.4.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.MBOptionScreen.v1.5.5.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0,MCM.UI.Adapter.MCMv5=5.13.1.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.0.0
+Bannerlord.MBOptionScreen|Bannerlord.ModuleLoader.Bannerlord.MBOptionScreen.dll|1.0.1.50|ILOnly|0Harmony=2.2.2.0
+Bannerlord.MBOptionScreen|MCM.UI.Adapter.MCMv5.dll|5.13.1.0|ILOnly|MCMv5=5.13.1.0,0Harmony=2.2.2.0
+Bannerlord.MBOptionScreen|MCMv5.dll|5.13.1.0|ILOnly|0Harmony=2.2.2.0
+Bannerlord.UIExtenderEx|Bannerlord.UIExtenderEx.CodeGenerator.dll|3.0.3.0|ILOnly|
+Bannerlord.UIExtenderEx|Bannerlord.UIExtenderEx.CompiledPrefabs.dll|3.0.3.0|ILOnly|Bannerlord.UIExtenderEx.CodeGenerator=3.0.3.0,0Harmony=2.3.3.0,Bannerlord.UIExtenderEx.Compiler=3.0.3.0,Bannerlord.UIExtenderEx=3.0.3.0
+Bannerlord.UIExtenderEx|Bannerlord.UIExtenderEx.Compiler.dll|3.0.3.0|ILOnly|
+Bannerlord.UIExtenderEx|Bannerlord.UIExtenderEx.dll|3.0.3.0|ILOnly|0Harmony=2.3.3.0
+Bannerlord.UIExtenderEx|Bannerlord.UIExtenderEx.GamePrefabs.dll|3.0.3.0|ILOnly|0Harmony=2.3.3.0,Bannerlord.UIExtenderEx=3.0.3.0
+Bannerlord.UIExtenderEx|Bannerlord.UIExtenderEx.XmlPrefabs.dll|3.0.3.0|ILOnly|0Harmony=2.3.3.0,Bannerlord.UIExtenderEx=3.0.3.0
+BetterTime|BetterTime.dll|1.0.0.0|ILOnly|Bannerlord.UIExtenderEx=3.0.3.0,MCMv5=5.12.3.0
+BirthAndDeath|TaleWorlds.CampaignSystem.ViewModelCollection.BirthAndDeath.dll|1.0.0.0|ILOnly|
+CustomBattle|TaleWorlds.MountAndBlade.CustomBattle.dll|1.0.0.0|ILOnly|
+CustomBattle|TaleWorlds.MountAndBlade.Multiplayer.dll|1.0.0.0|ILOnly|
+Fourberie|Fourberie.dll|1.5.7.2|ILOnly|
+FQ_Editor2|0Harmony.dll|2.2.2.0|ILOnly|
+FQ_Editor2|FQ_Class.dll|1.0.0.0|ILOnly|
+FQ_Editor2|FQ_Editor.dll|1.0.0.0|ILOnly|0Harmony=2.2.2.0
+FQ_Editor2|FQ_SettlementClass.dll|1.0.0.0|ILOnly|0Harmony=2.2.2.0
+FQ_Editor2|FQ_SettlementClass2.dll|1.0.0.0|ILOnly|0Harmony=2.2.2.0
+HarvestAndProduction|HarvestAndProduction.dll|1.0.0.0|ILOnly|0Harmony=2.4.2.0,MCMv5=5.13.1.0,Bannerlord.UIExtenderEx=3.0.3.0
+HarvestAndProduction|HarvestAndProduction.WarSails.dll|1.0.0.0|ILOnly|Bannerlord.UIExtenderEx=2.13.3.0
+ImprovedGarrisons|ImprovedGarrisons.dll|1.0.0.0|ILOnly|
+Multiplayer|TaleWorlds.MountAndBlade.DedicatedCustomServer.ClientHelper.dll|1.0.0.0|ILOnly|
+Multiplayer|TaleWorlds.MountAndBlade.Multiplayer.dll|1.0.0.0|ILOnly|
+Multiplayer|TaleWorlds.MountAndBlade.Multiplayer.GauntletUI.AutoGenerated.dll|1.0.0.0|ILOnly|
+Multiplayer|TaleWorlds.MountAndBlade.Multiplayer.GauntletUI.dll|1.0.0.0|ILOnly|
+Multiplayer|TaleWorlds.MountAndBlade.Multiplayer.View.dll|1.0.0.0|ILOnly|
+Multiplayer|TaleWorlds.MountAndBlade.Multiplayer.ViewModelCollection.dll|1.0.0.0|ILOnly|
+Native|TaleWorlds.MountAndBlade.GauntletUI.AutoGenerated.0.dll|1.0.0.0|ILOnly|
+Native|TaleWorlds.MountAndBlade.GauntletUI.AutoGenerated.1.dll|1.0.0.0|ILOnly|
+Native|TaleWorlds.MountAndBlade.GauntletUI.dll|1.0.0.0|ILOnly|
+Native|TaleWorlds.MountAndBlade.Platform.PC.dll|1.0.0.0|ILOnly|
+Native|TaleWorlds.MountAndBlade.View.dll|1.0.0.0|ILOnly|
+PerfectFireArrows|Perfect Fire Arrows MCM.dll|1.0.0.0|ILOnly|MCMv5=5.11.2.0
+PerfectFireArrows|Perfect Fire Arrows.dll|1.0.0.0|ILOnly|MCMv5=5.12.3.0,Perfect Fire Arrows MCM=1.0.0.0
+RaiseYourTorch|Raise your Torch MCM.dll|1.0.0.0|ILOnly|MCMv5=5.12.3.0
+RaiseYourTorch|Raise your Torch.dll|1.0.0.0|ILOnly|MCMv5=5.12.3.0,Raise your Torch MCM=1.0.0.0
+RBM|0Harmony.dll|2.4.2.0|ILOnly|
+RBM|RBM.dll|1.0.0.0|ILOnly|0Harmony=2.4.2.0
+RBM|RBMAI.dll|1.0.0.0|ILOnly|0Harmony=2.4.2.0
+RBM|RBMAutoResolve.dll|1.0.0.0|ILOnly|0Harmony=2.4.2.0
+RBM|RBMCampaign.dll|1.0.0.0|ILOnly|0Harmony=2.4.2.0
+RBM|RBMCombat.dll|1.0.0.0|ILOnly|0Harmony=2.4.2.0
+RBM|RBMConfig.dll|1.0.0.0|ILOnly|
+RBM|RBMStance.dll|1.0.0.0|ILOnly|0Harmony=2.4.2.0
+RBM|RBMTournament.dll|1.0.0.0|ILOnly|0Harmony=2.4.2.0
+Retinues|Retinues.dll|0.0.0.0|ILOnly|Bannerlord.UIExtenderEx=2.13.2.0,0Harmony=2.4.2.0,MCMv5=5.11.4.0
+RTSCamera|0Harmony.dll|2.4.2.0|ILOnly|
+RTSCamera|MissionLibrary.dll|1.0.0.0|ILOnly|
+RTSCamera|RTSCamera.dll|1.0.0.0|ILOnly|0Harmony=2.4.2.0
+RTSCamera|RTSCameraAgentComponent.dll|1.0.0.0|ILOnly|
+RTSCamera.CommandSystem|0Harmony.dll|2.4.2.0|ILOnly|
+RTSCamera.CommandSystem|MissionLibrary.dll|1.0.0.0|ILOnly|
+RTSCamera.CommandSystem|RTSCamera.CommandSystem.dll|1.0.0.0|ILOnly|0Harmony=2.4.2.0
+RTSCamera.CommandSystem|RTSCameraAgentComponent.dll|1.0.0.0|ILOnly|
+SandBox|SandBox.dll|1.0.0.0|ILOnly|
+SandBox|SandBox.GauntletUI.AutoGenerated.0.dll|1.0.0.0|ILOnly|
+SandBox|SandBox.GauntletUI.AutoGenerated.1.dll|1.0.0.0|ILOnly|
+SandBox|SandBox.GauntletUI.dll|1.0.0.0|ILOnly|
+SandBox|SandBox.View.dll|1.0.0.0|ILOnly|
+SandBox|SandBox.ViewModelCollection.dll|1.0.0.0|ILOnly|
+StoryMode|StoryMode.dll|1.0.0.0|ILOnly|
+StoryMode|StoryMode.GauntletUI.AutoGenerated.dll|1.0.0.0|ILOnly|
+StoryMode|StoryMode.GauntletUI.dll|1.0.0.0|ILOnly|
+StoryMode|StoryMode.View.dll|1.0.0.0|ILOnly|
+StoryMode|StoryMode.ViewModelCollection.dll|1.0.0.0|ILOnly|
+VillageRebuild|VillageRebuild.dll|1.0.0.0|ILOnly|
+XorberaxLegacy|0Harmony.dll|2.4.2.0|ILOnly|
+XorberaxLegacy|MCMv5.dll|5.12.2.0|ILOnly|0Harmony=2.2.2.0
+XorberaxLegacy|Newtonsoft.Json.dll|13.0.0.0|ILOnly, StrongNameSigned|
+XorberaxLegacy|XorberaxLegacy.dll|1.0.8.8|ILOnly|0Harmony=2.4.2.0,MCMv5=5.12.2.0
+YourMod|YourMod.dll|1.0.0.0|ILOnly|Bannerlord.UIExtenderEx=3.0.3.0,MCMv5=5.13.1.0,0Harmony=2.4.2.0
+## SCAN_DONE

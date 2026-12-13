@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>任务面板（窗口预览）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0d0a08;
+    font-family: "Palatino Linotype","Book Antiqua",Georgia,"Microsoft YaHei",serif; color: #e2d3ac; user-select: none; }
+  .veil { position: fixed; inset: 0; background: rgba(0,0,0,.55); }
+  .frame { position: relative; width: 1000px; height: 630px;
+    background: linear-gradient(135deg,#4a3626 0%,#2e2015 40%,#3a2a1c 100%);
+    border: 3px solid #6b5236; border-radius: 10px;
+    box-shadow: 0 0 0 2px #17100b,0 0 0 5px #4a3626,0 24px 70px rgba(0,0,0,.8),inset 0 0 40px rgba(0,0,0,.6); }
+  .frame::before,.frame::after { content:""; position:absolute; width:26px; height:26px; border:2px solid #8d7148; border-radius:4px; }
+  .frame::before { top:8px; left:8px; border-right:none; border-bottom:none; }
+  .frame::after { bottom:8px; right:8px; border-left:none; border-top:none; }
+  .banner { position:absolute; top:-26px; left:50%; transform:translateX(-50%); width:520px; height:74px;
+    background: linear-gradient(180deg,#3b2b1c 0%,#241a12 100%); border:2px solid #7a5e3a;
+    border-radius:0 0 40px 40px / 0 0 18px 18px; box-shadow:0 6px 14px rgba(0,0,0,.6);
+    display:flex; align-items:center; justify-content:center; }
+  .banner::before,.banner::after { content:"◆"; position:absolute; top:26px; color:#a98853; font-size:16px; }
+  .banner::before { left:26px; } .banner::after { right:26px; }
+  .banner h1 { font-size:27px; font-weight:600; letter-spacing:3px; color:#e8c87a; text-shadow:0 2px 3px #000; }
+  .body { position:absolute; inset:44px 14px 14px 14px; display:flex; gap:14px; }
+
+  .sidebar { width:215px; flex:0 0 215px; display:flex; flex-direction:column; gap:5px; padding-top:4px; }
+  .side-title { text-align:center; font-size:16px; color:#b9975c; letter-spacing:2px; padding:4px 0 10px; border-bottom:1px solid #4a3626; margin-bottom:6px; }
+  .tab { height:48px; flex:0 0 48px; display:flex; align-items:center; justify-content:center; font-size:18px; letter-spacing:1px; color:#a6926c;
+    background:linear-gradient(180deg,#2b2016 0%,#1d150f 100%); border:1px solid #4a3626; border-radius:4px; cursor:pointer; transition:all .15s; position:relative; }
+  .tab:hover { color:#e8c87a; border-color:#8d7148; }
+  .tab.active { color:#f4dda0; font-weight:600; background:linear-gradient(180deg,#5c4429 0%,#3d2c1c 100%); border-color:#c9a961; box-shadow:inset 0 0 12px rgba(232,200,122,.18); }
+  .tab.active::before { content:""; position:absolute; left:-1px; top:8px; bottom:8px; width:3px; background:#e8c87a; border-radius:2px; }
+  .hint { margin-top:14px; padding:10px; font-size:13px; line-height:1.6; color:#8c7b5e; border-top:1px solid #4a3626; }
+  .divider { width:6px; flex:0 0 6px; background:linear-gradient(180deg,transparent,#6b5236 10%,#6b5236 90%,transparent); border-radius:3px; }
+
+  .content { flex:1; display:flex; flex-direction:column; min-width:0; }
+  .status { height:40px; flex:0 0 40px; display:flex; align-items:center; justify-content:center; font-size:16px; color:#c9b98c; border-bottom:1px solid #4a3626; margin-bottom:10px; }
+  .status b { color:#e8c87a; font-weight:600; }
+  .split { flex:1; display:flex; gap:12px; min-height:0; }
+
+  .roster { width:390px; flex:0 0 390px; max-height:360px; overflow-y:auto; padding:6px;
+    background:linear-gradient(180deg,#1a130e 0%,#221910 100%); border:2px solid #0e0a07; border-radius:5px; box-shadow:inset 0 0 22px rgba(0,0,0,.8); }
+  .roster::-webkit-scrollbar { width:8px; } .roster::-webkit-scrollbar-thumb { background:#5c4429; border-radius:4px; } .roster::-webkit-scrollbar-track { background:#17100b; }
+  .task { height:56px; margin-bottom:3px; padding:0 10px; display:flex; align-items:center; gap:8px;
+    background:linear-gradient(180deg,#241a12 0%,#1b1410 100%); border:1px solid #3d2c1c; border-radius:4px; cursor:pointer; transition:all .12s; position:relative; }
+  .task:hover { border-color:#8d7148; }
+  .task.sel { background:linear-gradient(180deg,#4a3622 0%,#322315 100%); border-color:#c9a961; box-shadow:inset 0 0 14px rgba(232,200,122,.15); }
+  .task.sel::before { content:""; position:absolute; left:0; top:6px; bottom:6px; width:3px; background:#e8c87a; border-radius:2px; }
+  .t-name { width:210px; flex:0 0 210px; font-size:16px; color:#e2d3ac; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .task.sel .t-name { color:#f4dda0; }
+  .t-where { flex:1; font-size:14px; color:#8c7b5e; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:right; padding-right:8px; }
+
+  .detail { flex:1; min-width:0; background:linear-gradient(180deg,#1a130e 0%,#221910 100%); border:2px solid #0e0a07; border-radius:5px;
+    box-shadow:inset 0 0 22px rgba(0,0,0,.8); padding:14px 16px; display:flex; flex-direction:column; }
+  .d-title { font-size:22px; color:#e8c87a; letter-spacing:1px; margin-bottom:4px; }
+  .d-sub { font-size:14px; color:#a6926c; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #3d2c1c; }
+  .d-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; margin-bottom:16px; }
+  .d-field { background:rgba(255,255,255,.025); border:1px solid #3d2c1c; border-radius:5px; padding:10px 12px; }
+  .d-label { font-size:12px; color:#8c7b5e; margin-bottom:4px; }
+  .d-value { font-size:17px; color:#e2d3ac; font-weight:600; }
+  .d-desc { font-size:13px; color:#a08f6c; line-height:1.7; margin-bottom:16px; flex:1; }
+  .d-warn { font-size:12px; color:#b06a5a; line-height:1.6; margin-bottom:12px; }
+  .actions { display:flex; gap:12px; }
+  .btn { height:46px; padding:0 26px; display:flex; align-items:center; justify-content:center; font-size:18px; letter-spacing:1px; cursor:pointer; border-radius:4px; transition:all .15s; font-family:inherit; }
+  .btn-primary { flex:1; color:#f6e6bd; background:linear-gradient(180deg,#5c4429 0%,#3d2c1c 100%); border:1px solid #a98853; }
+  .btn-primary:hover { background:linear-gradient(180deg,#6d5231 0%,#4a3622 100%); border-color:#e8c87a; }
+  .btn-ghost { color:#a6926c; background:linear-gradient(180deg,#2b2016 0%,#1d150f 100%); border:1px solid #4a3626; }
+  .btn-ghost:hover { color:#e2d3ac; border-color:#8d7148; }
+  .tip { position:absolute; bottom:-22px; width:100%; text-align:center; font-size:12px; color:#6b5c40; }
+  #toast { position:fixed; top:30px; left:50%; transform:translateX(-50%); background:#2e2116; border:1px solid #c9a961; color:#f4dda0;
+    padding:12px 24px; border-radius:6px; font-size:15px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:99; }
+</style>
+</head>
+<body>
+<div class="veil"></div>
+<div id="toast"></div>
+<div class="frame">
+  <div class="banner"><h1>任务面板 · 附近委托</h1></div>
+  <div class="body">
+    <div class="sidebar">
+      <div class="side-title">委托类型</div>
+      <div class="tab active" data-cat="0">全部委托</div>
+      <div class="tab" data-cat="1">剿灭强盗</div>
+      <div class="tab" data-cat="2">护送商队</div>
+      <div class="tab" data-cat="3">寻回货物</div>
+      <div class="tab" data-cat="4">家族世仇</div>
+      <div class="hint" id="hint">列出附近定居点名人手中的委托。选中后点「交谈接取」，关闭窗口并与委托人对话接取。</div>
+    </div>
+    <div class="divider"></div>
+    <div class="content">
+      <div class="status" id="status"></div>
+      <div class="split">
+        <div class="roster" id="roster"></div>
+        <div class="detail">
+          <div class="d-title" id="dTitle">委托详情</div>
+          <div class="d-sub" id="dSub">从左侧选择一条委托</div>
+          <div class="d-grid" id="dGrid"></div>
+          <div class="d-desc" id="dDesc"></div>
+          <div class="d-warn">任务名/奖励/天数由 OnStartIssue 读取真实 IssueBase；接取走原版对话，奖励与后果完全由原版处理。</div>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnAccept">交谈接取</button>
+            <button class="btn btn-ghost" id="btnClose">关闭</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tip">网页模拟 · 点击左侧类型 / 任务列表 / 接取按钮</div>
+</div>
+
+<script>
+const TASKS = [
+  {name:"剿灭强盗窝", type:"剿灭强盗", where:"乌斯托科", who:"大胡子 罗根", dist:18, reward:1200, days:5, diff:"简单", desc:"附近山路有一伙强盗占山为王，劫掠商旅。带上手下剿灭他们。"},
+  {name:"护送商队", type:"护送商队", where:"费顿", who:"商人 阿尔文", dist:24, reward:900, days:3, diff:"简单", desc:"护送一支满载货物的商队前往邻近城镇，提防沿途盗匪。"},
+  {name:"寻回被盗货物", type:"寻回货物", where:"拉革塔", who:"店主 玛雅", dist:31, reward:1500, days:7, diff:"中等", desc:"一批贵重货物被窃，线索指向城外的废弃仓库。找回来。"},
+  {name:"家族世仇", type:"家族世仇", where:"代尔·哈瓦", who:"族长 哈桑", dist:45, reward:2200, days:10, diff:"困难", desc:"两大家族积怨已久，受命解决这场争端，方式由你决定。"},
+  {name:"清剿匪帮", type:"剿灭强盗", where:"涅夫扬斯克", who:"村长 伊万", dist:52, reward:1350, days:6, diff:"中等", desc:"一伙逃兵沦为匪帮，骚扰村庄。村民恳请你替他们除害。"},
+  {name:"商路护送", type:"护送商队", where:"哈坤", who:"车队首领 帖木儿", dist:68, reward:1100, days:4, diff:"简单", desc:"草原商路不太平，护送车队穿过危险的草原地带。"},
+  {name:"追回货物", type:"寻回货物", where:"萨赫勒", who:"商人 法蒂玛", dist:75, reward:1800, days:8, diff:"中等", desc:"一批香料在转运途中失踪，据说是被内部人所为。"},
+  {name:"世仇调解", type:"家族世仇", where:"潘德拉克", who:"长老 康纳", dist:88, reward:2600, days:12, diff:"困难", desc:"两个氏族因牧场争执不休，你需要找到双方都能接受的解决办法。"}
+];
+const catMap = { 0:()=>true, 1:t=>t.type==="剿灭强盗", 2:t=>t.type==="护送商队", 3:t=>t.type==="寻回货物", 4:t=>t.type==="家族世仇" };
+let cat=0, selected=null;
+const roster=document.getElementById("roster");
+function filtered(){ return TASKS.filter(catMap[cat]); }
+function renderRoster(){
+  const list=filtered(); roster.innerHTML="";
+  list.forEach(t=>{
+    const el=document.createElement("div");
+    el.className="task"+(selected===t?" sel":"");
+    el.innerHTML='<div class="t-name">'+t.name+'</div><div class="t-where">'+t.where+'</div>';
+    el.onclick=()=>{ selected=t; renderRoster(); renderDetail(); };
+    roster.appendChild(el);
+  });
+  document.getElementById("status").innerHTML='类型：<b>'+document.querySelector('.tab.active').textContent+'</b> · 附近委托 '+list.length+' 条 · 半径 150';
+}
+function renderDetail(){
+  if(!selected){ document.getElementById("dTitle").textContent="委托详情"; document.getElementById("dSub").textContent="从左侧选择一条委托";
+    document.getElementById("dGrid").innerHTML=""; document.getElementById("dDesc").textContent=""; return; }
+  const t=selected;
+  document.getElementById("dTitle").textContent=t.name;
+  document.getElementById("dSub").textContent=t.where+' · '+t.who;
+  document.getElementById("dGrid").innerHTML=
+    '<div class="d-field"><div class="d-label">委托人</div><div class="d-value" style="font-size:15px">'+t.who+'</div></div>'+
+    '<div class="d-field"><div class="d-label">所在城镇 · 距离</div><div class="d-value" style="font-size:15px">'+t.where+' · '+t.dist+'</div></div>'+
+    '<div class="d-field"><div class="d-label">难度</div><div class="d-value">'+t.diff+'</div></div>'+
+    '<div class="d-field"><div class="d-label">预计完成</div><div class="d-value">'+t.days+' 天</div></div>'+
+    '<div class="d-field" style="grid-column:span 2; border-color:#7a5e3a"><div class="d-label">原版金币奖励</div><div class="d-value" style="color:#e8c87a; font-size:20px">'+t.reward+' 第纳尔</div></div>';
+  document.getElementById("dDesc").textContent=t.desc;
+}
+function toast(msg){ const el=document.getElementById("toast"); el.textContent=msg; el.style.opacity=1; setTimeout(()=>el.style.opacity=0,2200); }
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick=()=>{ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active")); t.classList.add("active");
+    cat=parseInt(t.dataset.cat); selected=null; renderRoster(); renderDetail(); };
+});
+document.getElementById("btnAccept").onclick=()=>{
+  if(!selected){ toast("请先从左侧选择一条委托"); return; }
+  toast("关闭窗口 → 打开与「"+selected.who+"」的原版对话，在对话中接取委托");
+};
+document.getElementById("btnClose").onclick=()=>{ document.body.style.opacity="0.3"; };
+renderRoster(); renderDetail();
+</script>
+</body>
+</html>

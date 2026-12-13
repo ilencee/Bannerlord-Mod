@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    部队界面底部「你将支付 N 经验」提示行（v0.6.9）
+
+    ★★ 本文件根元素必须就是「要插入的那个 Widget 本身」，绝对不能包 <PrefabExtension> 外壳。
+      ASSEMBLY_CONFIRMED（Bannerlord.UIExtenderEx 反编译）：
+        if (!attribute.RemoveRootNode) return new List<XmlNode> { documentElement };
+        return documentElement.ChildNodes.Cast<XmlNode>();
+      我们用的是 [PrefabExtensionFileName(false)] → RemoveRootNode = false →
+      **整个根元素**被当成要插进去的节点。包一层外壳时，插进去的是一个叫
+      "PrefabExtension" 的未知控件 → 创建失败 → 界面什么都不显示，且不报错。
+      （v0.6.7 / v0.6.8 就是因为这个一直不显示，逻辑和数据本身都是好的。）
+
+    插入位置：ListPanel/Children/Widget[@Id='TradeLabelContainer'] 之后（Append = 同级后插），
+    也就是原版「你将支付 N💰」那一行的正下方，属于同一个 VerticalTopToBottom 竖排。
+
+    结构与样式 100% 复刻金币那块容器：
+      - CoverChildren + HorizontalAlignment=Center + Sprite=BlankWhiteSquare_9 + Color=#00000066
+      - 内层 AutoHideRichTextWidget：MarginLeft/Right=10、MarginBottom=5，
+        WidgetToHideIfEmpty 指回自己的容器 —— 文本为空时整块底板一起隐藏（每帧判定）
+    不写字号/颜色/字体，让富文本沿用本屏默认样式，与金币行一致。
+-->
+<Widget Id="ExperienceLabelContainer" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" VerticalAlignment="Bottom" IsDisabled="true" Sprite="BlankWhiteSquare_9" Color="#00000066">
+  <Children>
+    <AutoHideRichTextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="true" Text="@ExperienceCostText" MarginLeft="10" MarginRight="10" MarginBottom="5" WidgetToHideIfEmpty="..\..\ExperienceLabelContainer"/>
+  </Children>
+</Widget>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Precheck</AssemblyName>
+    <PlatformTarget>x64</PlatformTarget>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="2.4.2" />
+  </ItemGroup>
+
+  <!-- PatchScan / LoanMathTest 都是独立工具项目，放在子目录；别让它们被 Precheck 的默认 **/*.cs 通配吞进来（否则 Program 类重复）。 -->
+  <ItemGroup>
+    <Compile Remove="PatchScan/**" />
+    <None Remove="PatchScan/**" />
+    <Compile Remove="LoanMathTest/**" />
+    <None Remove="LoanMathTest/**" />
+  </ItemGroup>
+</Project>

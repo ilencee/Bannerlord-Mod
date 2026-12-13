@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AutoTrader Redux: English texts. This file is also the template for translations.
+  To translate: copy this file into a language folder (for example Languages\TR), set the tag below
+  to that language, and translate only the text="..." values. Keep each id, and keep {WORDS} in braces
+  as they are: the mod fills them in. See TRANSLATING.md.
+-->
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="English" />
+  </tags>
+  <strings>
+    <!-- {HOTKEY} becomes <ALT + A> or <ALT + A + T> -->
+    <string id="ATStartup" text="Thanks for using AutoTrader! Press {HOTKEY} to open the settings menu" />
+    <!-- {MOD_GAME_VERSION}: the game version this AutoTrader file is made for, {GAME_VERSION}: the game version being played -->
+    <string id="ATVersionMismatch" text="You are using AutoTrader for {MOD_GAME_VERSION} with Bannerlord {GAME_VERSION}. If you encounter issues please check the mod page for a fitting version." />
+    <string id="ATTradeCrashed" text="My Lord! Something terrible happened to our autotraders! The last we heard of them is:" />
+    <!---->
+    <string id="ATTrade" text="Automatically trade wares" />
+    <string id="ATCaravan" text="I'd like to inspect your wares. (Autotrade)" />
+    <string id="ATTradeCargoHold" text="Automatically trade wares (cargo hold)" />
+    <string id="ATTradePartyInventory" text="Automatically trade wares (party inventory)" />
+    <string id="ATManualTradeCargoHold" text="Trade (cargo hold)" />
+    <string id="ATManualTradePartyInventory" text="Trade (party inventory)" />
+    <!---->
+    <string id="ATOptions" text="AutoTrader Configuration" />
+    <string id="ATLockHint" text="Note: Lock items to prevent them from being sold." />
+    <string id="ATPresets" text="Presets" />
+    <string id="ATPreDefault" text="Default" />
+    <string id="ATPreSeller" text="Loot Seller" />
+    <string id="ATPreGlobal" text="Global Trade" />
+    <string id="ATPreLocal" text="Local Trade" />
+    <!---->
+    <string id="ATHeaderBase" text="Basic Options" />
+    <string id="ATHeaderCustom" text="User Preferences" />
+    <string id="ATHeaderSpecial" text="Special Options" />
+    <string id="ATHeaderTrade" text="Buy / Sell Options" />
+    <!---->
+    <string id="ATSimpleAI" text="Green/red-based trading (improves with trade rumors)" />
+    <string id="ATWeightedRadius" text="Weight average price by distance" />
+    <string id="ATBuyThreshold" text="Buy under X% of the average sell price" />
+    <string id="ATSellThreshold" text="Sell above X% of the average sell price" />
+    <string id="ATMaxCapacity" text="Maximum % of inventory filled by the same good" />
+    <string id="ATKeepGrainsMin" text="Minimum amount of grain to keep" />
+    <string id="ATKeepGrainsMax" text="Maximum amount of grain to keep" />
+    <string id="ATKeepConsumablesMin" text="Minimum amount of other consumables to keep" />
+    <string id="ATKeepConsumablesMax" text="Maximum amount of other consumables to keep" />
+    <string id="ATKeepHardwood" text="Amount of hardwood to keep" />
+    <string id="ATHardwoodBuyThreshold" text="Buy hardwood to keep under % of the average buying price" />
+    <string id="ATUseInventorySpace" text="Total % of inventory space the mod may use" />
+    <string id="ATKeepWages" text="Keep enough gold for X days of troop wages" />
+    <string id="ATSearchRadius" text="Average price search radius" />
+    <string id="ATWeaponsArmorTier" text="Sell weapons and armor of tier X and below" />
+    <!---->
+    <string id="ATAltAT" text="Use hotkey &lt;Alt + A + T&gt; instead of &lt;Alt + A&gt;" />
+    <string id="ATJunkCattle" text="Always sell all cattle" />
+    <string id="ATCargoHold" text="Cargo hold" />
+    <string id="ATPartyInventory" text="Party inventory" />
+    <string id="ATSellFromBothRosters" text="Ports: also sell from the other inventory" />
+    <string id="ATSellSmithing" text="Sell charcoal and ingots" />
+    <string id="ATKeepSmelting" text="Keep smeltable weapons" />
+    <string id="ATResupplyHardwood" text="Resupply hardwood to 'hardwood to keep' value" />
+    <string id="ATMountTroops" text="Buy and keep riding horses for troops on foot" />
+    <string id="ATMountTroopsWar" text="Buy and keep war mounts for troops on foot" />
+    <string id="ATTradeMounts" text="Trade Riding Horses" />
+    <string id="ATKeepWarMounts" text="Minimum war mounts to keep" />
+    <string id="ATKeepSpareMounts" text="Minimum spare riding horses to keep" />
+    <string id="ATMaxHerdTradePercent" text="Total % of herd size the mod may use" />
+    <string id="ATMaxHorseGoldPerType" text="Maximum gold in each horse type for trading" />
+    <string id="ATPortUseInventorySpace" text="Total % of cargo hold space the mod may use" />
+    <string id="ATPortMaxCapacity" text="Maximum % of cargo hold filled by the same good" />
+    <string id="ATPortMaxItemCount" text="Maximum amount of the same good in the cargo hold" />
+    <string id="ATPortMinBuyProfit" text="Minimum profit per 10 weight to buy in the cargo hold" />
+    <string id="ATTabPorts" text="Ports" />
+    <string id="ATHeaderPorts" text="Ports" />
+    <string id="ATTabGeneral" text="General" />
+    <string id="ATTabTrading" text="Trading" />
+    <string id="ATTabSupplies" text="Supplies &amp; Horses" />
+    <string id="ATHeaderPrices" text="Prices" />
+    <string id="ATHeaderGoldSpace" text="Gold and Space" />
+    <string id="ATHeaderOther" text="Hotkey" />
+    <string id="ATHeaderBuying" text="Buying" />
+    <string id="ATHeaderSelling" text="Selling" />
+    <string id="ATHeaderWhatToTrade" text="What to Trade" />
+    <string id="ATHeaderFood" text="Food" />
+    <string id="ATHeaderHardwood" text="Hardwood" />
+    <string id="ATHeaderHorses" text="Horses and Herd" />
+    <string id="ATHeaderResupply" text="Resupply" />
+    <string id="ATHeaderTroopHorses" text="Horses for Troops" />
+    <string id="ATMinBuyProfit" text="Minimum profit per 10 weight to buy" />
+    <string id="ATBuyProfitOverride" text="Buy anyway if profit per item is at least" />
+    <string id="ATResupply" text="Resupply food to 'keep consumables' value" />
+    <!---->
+    <string id="ATTradeHorses" text="Trade Pack Horses (TBD)" />
+    <string id="ATTradeWeapons" text="Trade Weapons (sells below Tier X)" />
+    <string id="ATTradeArmor" text="Trade Armor (sells below Tier X)" />
+    <string id="ATTradeGoods" text="Trade Goods" />
+    <string id="ATTradeConsumables" text="Trade Consumables" />
+    <string id="ATTradeLivestock" text="Trade Livestock" />
+    <!---->
+    <string id="ATAll" text="All" />
+    <string id="ATInf" text="Inf" />
+    <!---->
+    <string id="ATBuy" text="Buy" />
+    <string id="ATSell" text="Sell" />
+    <string id="ATDefault" text="Default: " />
+    <string id="ATDone" text="Done" />
+    <string id="ATCancel" text="Cancel" />
+    <!---->
+    <string id="ATTypedValuesHint" text="Click a number next to a slider to type a value, then press Enter or click elsewhere." />
+    <string id="ATHeaderProfiles" text="Profiles" />
+    <string id="ATProfileNameHint" text="Profile name" />
+    <string id="ATChooseProfile" text="Choose a profile" />
+    <string id="ATProfileSave" text="Save" />
+    <string id="ATProfileDelete" text="Delete" />
+    <string id="ATNoProfiles" text="Type a name and press Save to keep the settings on screen as a profile." />
+    <string id="ATProfileNoName" text="Type a name for the profile first." />
+    <!-- {NAME}: the profile name -->
+    <string id="ATProfileSaved" text="Profile &quot;{NAME}&quot; saved." />
+    <string id="ATProfileSaveFailed" text="Couldn't save the profile &quot;{NAME}&quot;." />
+    <string id="ATProfileLoadFailed" text="Couldn't read the profile &quot;{NAME}&quot;." />
+    <string id="ATProfileOverwriteTitle" text="Overwrite profile" />
+    <string id="ATProfileOverwrite" text="Replace the profile &quot;{NAME}&quot; with the settings on screen?" />
+    <string id="ATProfileDeleteTitle" text="Delete profile" />
+    <string id="ATProfileDeleteConfirm" text="Delete the profile &quot;{NAME}&quot;?" />
+    <string id="ATProfileDeleteNone" text="Choose a profile, or type its name, to delete it." />
+    <string id="ATProfileDeleted" text="Profile &quot;{NAME}&quot; deleted." />
+    <string id="ATYes" text="Yes" />
+    <string id="ATNo" text="No" />
+    <!---->
+    <string id="ATFleetNotDocked" text="Your fleet is not docked at this port." />
+  </strings>
+</base>

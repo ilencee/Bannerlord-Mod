@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk" InitialTargets="ValidateBannerlordGameDir">
+
+  <PropertyGroup>
+    <!-- 目标：Bannerlord 1.5.7（PC/Steam）。net472 由 .NET Framework 4.7.2/4.8 运行时承载。 -->
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>YourMod</AssemblyName>
+    <RootNamespace>YourMod</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+
+    <!-- 编译产物直接输出到游戏 Mod 规范的 bin/Win64_Shipping_Client（源码平铺在模块根目录） -->
+    <OutputPath>bin\Win64_Shipping_Client\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <!--
+    游戏目录参数化，优先级：命令行 -p:BannerlordGameDir=...  >  环境变量 BANNERLORD_GAME_DIR。
+    示例：dotnet build src\YourMod.csproj -p:BannerlordGameDir="G:\SteamLibrary\steamapps\common\Mount & Blade II Bannerlord"
+  -->
+  <PropertyGroup>
+    <BannerlordGameDir Condition="'$(BannerlordGameDir)' == ''">$(BANNERLORD_GAME_DIR)</BannerlordGameDir>
+    <BannerlordBinDir>$(BannerlordGameDir)\bin\Win64_Shipping_Client</BannerlordBinDir>
+    <UIExtenderExDir>$(BannerlordGameDir)\Modules\Bannerlord.UIExtenderEx\bin\Win64_Shipping_Client</UIExtenderExDir>
+  </PropertyGroup>
+
+  <Target Name="ValidateBannerlordGameDir">
+    <Error Condition="'$(BannerlordGameDir)' == ''"
+           Text="请设置 BannerlordGameDir（命令行 -p:BannerlordGameDir=...）或环境变量 BANNERLORD_GAME_DIR。" />
+    <Error Condition="!Exists('$(BannerlordBinDir)\TaleWorlds.MountAndBlade.dll')"
+           Text="BannerlordGameDir 无效或缺少 TaleWorlds.MountAndBlade.dll：$(BannerlordGameDir)" />
+  </Target>
+
+  <ItemGroup>
+    <!-- 编译期引用、运行时由玩家安装的前置 Mod 提供，不打包进本 Mod -->
+    <PackageReference Include="Bannerlord.MCM" Version="5.13.1" IncludeAssets="compile" />
+    <PackageReference Include="Lib.Harmony" Version="2.4.2" IncludeAssets="compile" />
+    <!-- v0.7：UIExtenderEx v2 xpath 编译期校验（UIX0020 匹配0节点 / UIX0021 多节点） -->
+    <PackageReference Include="Bannerlord.UIExtenderEx.Analyzers" Version="3.0.*" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- 游戏本体程序集：只引用不复制（Private=false） -->
+  <ItemGroup>
+    <Reference Include="TaleWorlds.Core"><HintPath>$(BannerlordBinDir)\TaleWorlds.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.CampaignSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.CampaignSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.MountAndBlade"><HintPath>$(BannerlordBinDir)\TaleWorlds.MountAndBlade.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Library"><HintPath>$(BannerlordBinDir)\TaleWorlds.Library.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Localization"><HintPath>$(BannerlordBinDir)\TaleWorlds.Localization.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.ObjectSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.ObjectSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.SaveSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.SaveSystem.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- v0.3 自定义金额输入面板所需程序集 -->
+  <ItemGroup>
+    <Reference Include="TaleWorlds.Engine"><HintPath>$(BannerlordBinDir)\TaleWorlds.Engine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Engine.GauntletUI"><HintPath>$(BannerlordBinDir)\TaleWorlds.Engine.GauntletUI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.GauntletUI"><HintPath>$(BannerlordBinDir)\TaleWorlds.GauntletUI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.GauntletUI.Data"><HintPath>$(BannerlordBinDir)\TaleWorlds.GauntletUI.Data.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.InputSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.InputSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.ScreenSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.ScreenSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.CampaignSystem.ViewModelCollection"><HintPath>$(BannerlordBinDir)\TaleWorlds.CampaignSystem.ViewModelCollection.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Core.ViewModelCollection"><HintPath>$(BannerlordBinDir)\TaleWorlds.Core.ViewModelCollection.dll</HintPath><Private>false</Private></Reference>
+    <!-- v0.4 UIExtenderEx（前置 Mod 提供，运行时不随本 Mod 复制） -->
+    <Reference Include="Bannerlord.UIExtenderEx"><HintPath>$(UIExtenderExDir)\Bannerlord.UIExtenderEx.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- 自定义 UI 布局随编译产物输出
+       v0.4.1 修复：原先只列了 AmountInputScreen 与 RecruitWindow，
+       TaskBoardWindow.xml 和整套 GUI/PrefabExtensions（UIExtenderEx 注入内容）没有输出到 bin，
+       用脚本安装到干净环境时会出现"任务面板打不开 + 三处注入全失效"。改用通配，新增文件自动带上。 -->
+  <ItemGroup>
+    <None Update="GUI\Prefabs\*.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="GUI\PrefabExtensions\*.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

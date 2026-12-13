@@ -1,0 +1,8 @@
+<Brushes>
+  <Brush Name="AlwaysDaylight.Time" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Layers />
+    <Styles>
+      <Style Name="Default" FontColor="#FFF4D6FF" FontSize="20" TextOutlineAmount="1" TextShadowOffset="1" TextShadowAngle="60" />
+    </Styles>
+  </Brush>
+</Brushes>

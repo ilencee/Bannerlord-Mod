@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk" InitialTargets="ValidateBannerlordGameDir">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>AutoTradePro</AssemblyName>
+    <RootNamespace>AutoTrader</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <OutputPath>..\bin\Win64_Shipping_Client\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <PlatformTarget>x64</PlatformTarget>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <BannerlordGameDir Condition="'$(BannerlordGameDir)' == ''">$(BANNERLORD_GAME_DIR)</BannerlordGameDir>
+    <BannerlordGameDir Condition="'$(BannerlordGameDir)' == ''">G:\SteamLibrary\steamapps\common\Mount &amp; Blade II Bannerlord</BannerlordGameDir>
+    <BannerlordBinDir>$(BannerlordGameDir)\bin\Win64_Shipping_Client</BannerlordBinDir>
+  </PropertyGroup>
+
+  <Target Name="ValidateBannerlordGameDir">
+    <Error Condition="!Exists('$(BannerlordBinDir)\TaleWorlds.MountAndBlade.dll')"
+           Text="游戏目录无效：$(BannerlordGameDir)" />
+  </Target>
+
+  <ItemGroup>
+    <!-- MCM：只编译期引用，运行时由玩家安装的前置提供 -->
+    <PackageReference Include="Bannerlord.MCM" Version="5.13.1" IncludeAssets="compile" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="TaleWorlds.Core"><HintPath>$(BannerlordBinDir)\TaleWorlds.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.CampaignSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.CampaignSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.CampaignSystem.ViewModelCollection"><HintPath>$(BannerlordBinDir)\TaleWorlds.CampaignSystem.ViewModelCollection.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Core.ViewModelCollection"><HintPath>$(BannerlordBinDir)\TaleWorlds.Core.ViewModelCollection.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.MountAndBlade"><HintPath>$(BannerlordBinDir)\TaleWorlds.MountAndBlade.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Library"><HintPath>$(BannerlordBinDir)\TaleWorlds.Library.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Localization"><HintPath>$(BannerlordBinDir)\TaleWorlds.Localization.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.ObjectSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.ObjectSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Engine"><HintPath>$(BannerlordBinDir)\TaleWorlds.Engine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.InputSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.InputSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.ScreenSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.ScreenSystem.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- 去掉自造 Gauntlet 设置窗相关文件；设置界面全部由 MCM 提供 -->
+  <ItemGroup>
+    <Compile Remove="GUI\**\*.cs" />
+    <Compile Remove="AutoTraderProfiles.cs" />
+  </ItemGroup>
+
+  <!-- 模块清单与语言文件随产物输出 -->
+  <ItemGroup>
+    <None Include="..\SubModule.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>SubModule.xml</Link>
+    </None>
+    <None Include="..\ModuleData\Languages\language_data.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>ModuleData\Languages\language_data.xml</Link>
+    </None>
+    <None Include="..\ModuleData\Languages\module_strings.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>ModuleData\Languages\module_strings.xml</Link>
+    </None>
+  </ItemGroup>
+
+</Project>

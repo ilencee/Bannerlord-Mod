@@ -1,0 +1,38 @@
+# Build outputs
+**/bin/
+**/obj/
+**/.vs/
+*.cache
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+
+# Local-only backups and snapshots
+_local_backup/
+**/.backup*/
+**/.install-backup/
+**/*_backup_*/
+**/YourMod_PreP*/
+**/.archives/snapshots/
+**/.archives/install-backup/
+**/.archives/csproj/
+**/.archives/src/
+**/*.bak-*
+*.tar.gz
+*.zip
+*.7z
+*.rar
+
+# Signing keys and local secrets
+*.pfx
+*.snk
+*.p12
+*.key
+
+# Logs and OS/editor files
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,10 @@
+# 编译产物与中间文件
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# 备份目录
+*_backup_*/
+Backup_*/

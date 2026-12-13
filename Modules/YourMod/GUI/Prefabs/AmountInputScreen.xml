@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  金额输入窗口（v0.7.1 重做）
+  v0.7.0 的四个按钮用了 Sprite/Color —— ButtonWidget 根本不读这两个属性，
+  结果渲染成白块 + 白字（InventoryDefaultFontBrush），几乎看不见。
+  本版全部换成原版 Brush，来源：
+    - Native/GUI/Brushes/Popup.xml : Popup.Frame / Popup.Title.Text / Popup.Description.Text / Popup.Button.Text
+    - Native/GUI/Brushes/Main.xml  : ButtonBrush1（主按钮）/ ButtonBrush2（普通按钮）
+    - Native/GUI/Prefabs/CharacterCreation/CharacterCreationClanNamingStage.xml : 输入框与底部按钮的标准结构
+  几何未变：720x400，标题 30..90、说明 100..140、输入框居中、按钮底部一行，互不重叠。
+-->
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000AA">
+      <Children>
+        <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="720" SuggestedHeight="400"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" Brush="Popup.Frame">
+          <Children>
+            <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="60"
+                        HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="30"
+                        Brush="Popup.Title.Text" Text="@TitleText" />
+
+            <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40"
+                        HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="100"
+                        Brush="Popup.Description.Text" Text="@HintText" />
+
+            <!-- 输入框：照原版 CharacterCreationClanNamingStage 的结构，未改动 -->
+            <Widget Id="AmountInput" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed"
+                    SuggestedWidth="420" SuggestedHeight="52"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="10"
+                    Sprite="General\CharacterCreation\name_input_area">
+              <Children>
+                <EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                                    Brush="ClanNaming.NameInput.Text"
+                                    Text="@AmountText" MaxLength="12" />
+              </Children>
+            </Widget>
+
+            <!-- v0.7.1：删掉 +100，只保留「最大 / 确认 / 取消」三个按钮，一行居中 -->
+            <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren"
+                       HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="35"
+                       StackLayout.LayoutMethod="HorizontalLeftToRight">
+              <Children>
+                <ButtonWidget DoNotPassEventsToChildren="true" Command.Click="ExecuteMax"
+                              WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="60"
+                              Brush="ButtonBrush2" UpdateChildrenStates="true">
+                  <Children>
+                    <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Brush="Popup.Button.Text" Text="@MaxText" />
+                  </Children>
+                </ButtonWidget>
+
+                <ButtonWidget DoNotPassEventsToChildren="true" Command.Click="ExecuteConfirm"
+                              WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="60"
+                              MarginLeft="10" Brush="ButtonBrush1" UpdateChildrenStates="true">
+                  <Children>
+                    <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Brush="Popup.Button.Text" Text="@ConfirmText" />
+                  </Children>
+                </ButtonWidget>
+
+                <ButtonWidget DoNotPassEventsToChildren="true" Command.Click="ExecuteCancel"
+                              WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="60"
+                              MarginLeft="10" Brush="ButtonBrush2" UpdateChildrenStates="true">
+                  <Children>
+                    <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Brush="Popup.Button.Text" Text="@CancelText" />
+                  </Children>
+                </ButtonWidget>
+              </Children>
+            </ListPanel>
+          </Children>
+        </BrushWidget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+	<Name value = "AutoTrader"/>
+	<Id value = "AutoTrader"/>
+	<Version value = "v1.5.1"/>
+	<SingleplayerModule value="true"/>
+	<MultiplayerModule value="false"/>
+	<Official value="false"/>
+	<DependedModules>
+    <DependedModule
+      Id="Native"
+      DependentVersion="v1.5.7"
+      Optional="false" />
+    <DependedModule
+      Id="CargoHolds"
+      Optional="true" />
+	</DependedModules>
+	<SubModules>
+		<SubModule>
+			<Name value = "AutoTrader"/>
+			<DLLName value = "AutoTrader.dll"/>
+			<SubModuleClassType value="AutoTrader.AutoTraderSubModule"/>
+			<Tags>
+				<Tag key="DedicatedServerType" value="none"/>
+				<Tag key="IsNoRenderModeElement" value="false"/>
+			</Tags>
+		</SubModule>
+	</SubModules>
+	<Xmls/>
+</Module>

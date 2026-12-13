@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="Light Time Lock" />
+  <Id value="AlwaysDaylight" />
+  <Version value="v1.3.1" />
+  <ModuleType value="Community" />
+  <SingleplayerModule value="true" />
+  <MultiplayerModule value="false" />
+  <DependedModules>
+    <DependedModule Id="Native" />
+    <DependedModule Id="SandBoxCore" />
+    <DependedModule Id="Sandbox" />
+    <!-- v1.0.1：去掉 StoryMode 硬依赖（源码零引用），沙盒模式玩家不再被要求加载主线模块。 -->
+    <DependedModule Id="Bannerlord.Harmony" />
+    <DependedModule Id="Bannerlord.MBOptionScreen" />
+  </DependedModules>
+  <!-- 显式加载顺序 + 最低版本：Harmony 必须在打补丁前完成初始化，MCM 必须能发现设置类。
+       属性名是小写 id/order/version（社区标准写法，见 ArenaOverhaulRedux / ButterLib）。 -->
+  <DependedModuleMetadatas>
+    <DependedModuleMetadata id="Bannerlord.Harmony" order="LoadBeforeThis" version="v2.4.2.248" />
+    <DependedModuleMetadata id="Bannerlord.MBOptionScreen" order="LoadBeforeThis" version="v5.13.1" />
+  </DependedModuleMetadatas>
+  <SubModules>
+    <SubModule>
+      <Name value="Light Time Lock" />
+      <DLLName value="AlwaysDaylight.dll" />
+      <SubModuleClassType value="AlwaysDaylight.SubModule" />
+      <Tags>
+        <Tag key="DedicatedServerType" value="none" />
+        <Tag key="IsNoRenderModeElement" value="false" />
+      </Tags>
+    </SubModule>
+  </SubModules>
+</Module>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YourMod UI 方案预览</title>
+<style>
+  :root{
+    --bg:#0d0906; --panel:#171009; --panel2:#21170d; --line:#6b4a21;
+    --gold:#e4c59b; --gold2:#f8e3be; --text:#d8cdbb; --muted:#9b8b74;
+    --red:#c8645a; --green:#8fb573; --blue:#7fa6c8;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:26px 18px 50px;background:
+    radial-gradient(ellipse at 50% -10%, #3a2a18 0%, #140e09 55%, #090604 100%);
+    color:var(--text);font-family:"STSong","Songti SC","SimSun",Georgia,serif;
+    min-height:100vh;}
+  .top{max-width:1080px;margin:0 auto 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  h1{font-size:20px;color:var(--gold);margin:0;letter-spacing:2px;font-weight:normal;}
+  .note{font-size:12px;color:var(--muted);margin-left:auto;}
+  .tabs{display:flex;gap:8px;margin:12px auto 16px;max-width:1080px;}
+  .tab{padding:8px 18px;border:1px solid var(--line);background:#1a1209;color:var(--gold);
+    cursor:pointer;font-size:14px;border-radius:3px;}
+  .tab.active{background:#3a2812;color:#fff2d6;box-shadow:inset 0 0 0 1px #a87b3c;}
+  .view{max-width:1080px;margin:0 auto;display:none;}
+  .view.active{display:block;}
+
+  /* 外框：仿 Popup.Frame 的九宫格金边 */
+  .win{position:relative;width:100%;max-width:1000px;aspect-ratio:1000/630;margin:0 auto;
+    background:linear-gradient(180deg,#1d140b,#100b07);
+    border:10px solid #4a3217;outline:2px solid #9c7238;outline-offset:-3px;
+    box-shadow:0 0 0 2px #120c07,0 22px 60px #000a;border-radius:4px;padding:22px 26px;}
+  .win::before{content:"";position:absolute;inset:5px;border:1px solid #7d5a2b;pointer-events:none;}
+  .win-title{text-align:center;color:var(--gold);font-size:27px;letter-spacing:3px;margin:2px 0 4px;}
+  .win-sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:14px;}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+  .stat{background:#0d0906cc;border:1px solid #4d3719;padding:8px 12px;text-align:center;}
+  .stat b{display:block;color:var(--gold2);font-size:19px;font-weight:normal;}
+  .stat span{font-size:12px;color:var(--muted);}
+
+  .body{display:grid;grid-template-columns:1fr 1fr;gap:14px;height:calc(100% - 190px);min-height:330px;}
+  .panel{background:#0d0906cc;border:1px solid #4d3719;padding:10px 12px;overflow:hidden;}
+  .panel h3{margin:0 0 8px;color:var(--gold);font-size:15px;font-weight:normal;border-bottom:1px solid #4d3719;padding-bottom:6px;}
+  .list{display:flex;flex-direction:column;gap:4px;max-height:310px;overflow:auto;padding-right:4px;}
+  .row{display:grid;grid-template-columns:56px 1fr 72px;gap:8px;align-items:center;padding:8px 10px;
+    background:#1a1209;border:1px solid #3c2c15;cursor:pointer;font-size:13px;}
+  .row:hover{background:#2a1d0e;}
+  .row.sel{background:#3a2812;border-color:#b38642;color:#fff2d6;}
+  .row .tag{color:var(--gold);font-size:12px;}
+  .row .amt{text-align:right;color:var(--gold2);}
+  .row .warn{color:var(--red);}
+  .detail dl{margin:0;display:grid;grid-template-columns:96px 1fr;gap:7px 10px;font-size:14px;}
+  .detail dt{color:var(--muted);}
+  .detail dd{margin:0;color:var(--gold2);}
+  .detail . overdue{color:var(--red);}
+  .btns{position:absolute;left:26px;right:26px;bottom:20px;display:flex;gap:10px;justify-content:center;}
+  .btn{padding:9px 18px;min-width:106px;text-align:center;color:#1a1006;font-size:14px;
+    background:linear-gradient(180deg,#d9b87d,#966b31);border:1px solid #f0d7a5;border-radius:2px;
+    box-shadow:0 2px 0 #35220c;cursor:pointer;font-family:inherit;}
+  .btn.alt{background:linear-gradient(180deg,#8a7b66,#51452f);color:#f5e9d4;border-color:#b8a68a;}
+  .btn:active{transform:translateY(1px);box-shadow:none;}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1a1209;
+    border:1px solid #b38642;color:var(--gold2);padding:10px 22px;font-size:14px;display:none;z-index:20;}
+
+  /* 存款弹窗（三按钮版） */
+  .modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:15;}
+  .modal.on{display:flex;}
+  .mbox{width:560px;background:#171009;border:9px solid #4a3217;outline:2px solid #9c7238;
+    outline-offset:-14px;padding:26px 30px 22px;text-align:center;box-shadow:0 18px 50px #000b;}
+  .mbox h2{margin:0 0 8px;color:var(--gold);font-size:22px;font-weight:normal;}
+  .mbox p{color:var(--muted);font-size:13px;margin:0 0 18px;}
+  .input{width:80%;height:46px;background:#3a2a18 url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"/>') repeat;
+    border:1px solid #8a6531;color:#fff2d6;font-size:22px;text-align:center;font-family:inherit;}
+  .mbtns{display:flex;gap:10px;justify-content:center;margin-top:20px;}
+  .mbtns .btn{min-width:120px;}
+
+  /* 技能面板 */
+  .skillwin{width:100%;max-width:720px;margin:0 auto;background:#171009;border:9px solid #4a3217;
+    outline:2px solid #9c7238;outline-offset:-14px;padding:22px 26px 26px;}
+  .skillwin h2{margin:0 0 4px;text-align:center;color:var(--gold);font-size:22px;font-weight:normal;}
+  .skillwin .sub{text-align:center;color:var(--muted);font-size:12px;margin-bottom:18px;}
+  .grid{display:grid;grid-template-columns:repeat(4,74px);gap:12px 6px;justify-content:center;}
+  .skill{text-align:center;}
+  .ico{width:44px;height:44px;margin:0 auto 4px;border:1px solid #7d5a2b;border-radius:4px;
+    background:radial-gradient(circle at 35% 30%,#4a361b,#1a1209);display:flex;align-items:center;
+    justify-content:center;color:var(--gold);font-size:17px;}
+  .sname{font-size:11px;color:var(--muted);white-space:nowrap;}
+  .sval{font-size:17px;color:var(--gold2);}
+  .legend{margin-top:16px;font-size:12px;color:var(--muted);text-align:center;line-height:1.7;}
+  .new{color:var(--green);}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>YourMod UI 方案预览</h1>
+  <span class="note">网页稿仅用于看布局和风格，不是游戏内截图</span>
+</div>
+<div class="tabs">
+  <div class="tab active" id="tabBank" onclick="show('bank')">银行总览窗口</div>
+  <div class="tab" id="tabSkill" onclick="show('skill')">招募技能面板（18项）</div>
+</div>
+
+<!-- 银行 -->
+<div class="view active" id="bank">
+  <div class="win">
+    <div class="win-title">卡拉迪亚银行</div>
+    <div class="win-sub">全大陆通用 · 利率随全境经济浮动</div>
+    <div class="stats">
+      <div class="stat"><span>当前现金</span><b>3,214</b></div>
+      <div class="stat"><span>银行存款</span><b>12,500</b></div>
+      <div class="stat"><span>当前日利率</span><b>1.5%</b></div>
+      <div class="stat"><span>可贷额度</span><b>18,400</b></div>
+    </div>
+    <div class="body">
+      <div class="panel">
+        <h3>我的贷款（5）</h3>
+        <div class="list" id="loanList"></div>
+      </div>
+      <div class="panel detail">
+        <h3>贷款详情</h3>
+        <dl id="loanDetail"></dl>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="btn" onclick="openModal('存款')">存款</button>
+      <button class="btn" onclick="openModal('取款')">取款</button>
+      <button class="btn" onclick="toast('申请贷款：3期 / 6期 / 12期（沿用原逻辑）')">申请贷款</button>
+      <button class="btn" onclick="repay()">结清选中贷款</button>
+      <button class="btn alt" onclick="toast('关闭窗口')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 技能 -->
+<div class="view" id="skill">
+  <div class="skillwin">
+    <h2>人才详情 · 技能</h2>
+    <div class="sub">保持原有 4 列网格不变，只把 8 项补到 18 项（自动变成 5 行），不动 prefab</div>
+    <div class="grid" id="skillGrid"></div>
+    <div class="legend">
+      <span class="new">绿色</span>为本次新增的 10 项（弩、投掷、运动、锻造、战术、盗贼、魅力、领导、管理、工程）<br>
+      原网格 4 列 × 72px，18 项 = 5 行 × 72px = 360px；现有容器约 434px，放得下，不重叠、不截断
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <h2 id="modalTitle">存款</h2>
+    <p id="modalHint">当前现金 3,214 第纳尔，请输入要存入的金额。</p>
+    <input class="input" id="amount" value="100" inputmode="numeric">
+    <div class="mbtns">
+      <button class="btn alt" onclick="document.getElementById('amount').value='3214'">最大</button>
+      <button class="btn" onclick="toast(document.getElementById('modalTitle').textContent+'确认：'+document.getElementById('amount').value);closeModal()">确认</button>
+      <button class="btn alt" onclick="closeModal()">取消</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var loans=[
+  {id:1,principal:5000,periods:'6 / 12',rate:'1.5%',next:'第 12 天',overdue:0,penalty:0},
+  {id:2,principal:12000,periods:'3 / 6',rate:'1.5%',next:'第 9 天',overdue:1200,penalty:84},
+  {id:3,principal:3000,periods:'12 / 12',rate:'2.0%',next:'第 20 天',overdue:0,penalty:0},
+  {id:4,principal:8000,periods:'1 / 3',rate:'1.0%',next:'第 5 天',overdue:0,penalty:0},
+  {id:5,principal:2500,periods:'6 / 6',rate:'1.5%',next:'第 15 天',overdue:500,penalty:35}
+];
+var selected=0;
+function renderLoans(){
+  var h='';
+  for(var i=0;i<loans.length;i++){
+    var l=loans[i];
+    h+='<div class="row '+(i===selected?'sel':'')+'" onclick="select('+i+')">'
+      +'<span class="tag">#'+l.id+'</span>'
+      +'<span>本金 '+l.principal+' · 剩 '+l.periods+' 期 '
+      +(l.overdue>0?'<span class="warn">· 逾期 '+l.overdue+'</span>':'')+'</span>'
+      +'<span class="amt">'+l.principal+'</span></div>';
+  }
+  document.getElementById('loanList').innerHTML=h;
+  var l=loans[selected];
+  document.getElementById('loanDetail').innerHTML=
+    '<dt>贷款编号</dt><dd>#'+l.id+'</dd>'
+    +'<dt>剩余本金</dt><dd>'+l.principal+' 第纳尔</dd>'
+    +'<dt>剩余期数</dt><dd>'+l.periods+'</dd>'
+    +'<dt>每期利率</dt><dd>'+l.rate+'</dd>'
+    +'<dt>下次还款</dt><dd>'+l.next+'</dd>'
+    +'<dt>逾期本金</dt><dd class="'+(l.overdue>0?'overdue':'')+'">'+l.overdue+' 第纳尔</dd>'
+    +'<dt>累计罚息</dt><dd>'+l.penalty+' 第纳尔</dd>'
+    +'<dt>讨债状态</dt><dd>'+(l.overdue>0?'已派出讨债队':'正常')+'</dd>';
+}
+function select(i){selected=i;renderLoans();}
+function repay(){toast('已结清贷款 #'+loans[selected].id+'（演示：不改动数据）');}
+function openModal(t){document.getElementById('modalTitle').textContent=t;document.getElementById('modal').classList.add('on');}
+function closeModal(){document.getElementById('modal').classList.remove('on');}
+function show(v){
+  document.getElementById('bank').classList.toggle('active',v==='bank');
+  document.getElementById('skill').classList.toggle('active',v==='skill');
+  document.getElementById('tabBank').classList.toggle('active',v==='bank');
+  document.getElementById('tabSkill').classList.toggle('active',v==='skill');
+}
+var skills=[
+ ['单手','一',114],['双手','两',75],['长柄','柄',87],['弓','弓',81],['弩','弩',99],['投掷','投',72],
+ ['运动','运',101],['锻造','锻',123],['战术','战',54],['侦察','侦',132],['盗贼','盗',64],['魅力','魅',152],
+ ['领导','领',58],['交易','商',85],['管理','管',52],['医术','医',56],['工程','工',47],['骑术','骑',93]
+];
+var newNames=['弩','投掷','运动','锻造','战术','盗贼','魅力','领导','管理','工程'];
+function renderSkills(){
+  var h='';
+  for(var i=0;i<skills.length;i++){
+    var s=skills[i];
+    h+='<div class="skill"><div class="ico">'+s[1]+'</div><div class="sname '+((newNames.indexOf(s[0])>=0)?'new':'')+'">'+s[0]
+      +'</div><div class="sval">'+s[2]+'</div></div>';
+  }
+  document.getElementById('skillGrid').innerHTML=h;
+}
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none';},2200);
+}
+renderLoans();renderSkills();
+</script>
+</body>
+</html>
