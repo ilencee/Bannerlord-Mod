@@ -47,6 +47,7 @@
 2. 把本模块文件夹放到 `Mount & Blade II Bannerlord\Modules\AutoTradePro`
 3. 启动器启用 AutoTradePro，并确认前置 Mod 已启用
 4. 设置：游戏内 MCM 菜单 →「自动交易 Pro」
+5. 简体中文语言包已内置：`ModuleData\Languages\CNs\module_strings.xml`；若仍显示英文，请确认该文件存在并重启游戏
 
 ## 编译
 

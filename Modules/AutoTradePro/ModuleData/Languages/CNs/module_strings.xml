@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Auto Trade Pro：简体中文界面文本。
+  {HOTKEY}、{MOD_GAME_VERSION}、{GAME_VERSION}、{NAME} 等占位符请保留原样。
+-->
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="简体中文" />
+  </tags>
+  <strings>
+    <string id="ATStartup" text="感谢使用自动交易！按 {HOTKEY} 打开设置菜单" />
+    <string id="ATVersionMismatch" text="你正在使用适用于 {MOD_GAME_VERSION} 的 AutoTrader，而当前游戏版本为 {GAME_VERSION}。如遇问题，请查看 Mod 页面寻找对应版本。" />
+    <string id="ATTradeCrashed" text="领主大人！我们的自动交易员出了可怕的事情！最后收到的消息是：" />
+    <string id="ATTrade" text="自动交易货物" />
+    <string id="ATCaravan" text="我想看看您的货物。（自动交易）" />
+    <string id="ATTradeCargoHold" text="自动交易货物（货舱）" />
+    <string id="ATTradePartyInventory" text="自动交易货物（队伍背包）" />
+    <string id="ATManualTradeCargoHold" text="交易（货舱）" />
+    <string id="ATManualTradePartyInventory" text="交易（队伍背包）" />
+    <string id="ATOptions" text="自动交易配置" />
+    <string id="ATLockHint" text="注意：锁定物品可防止它们被出售。" />
+    <string id="ATPresets" text="预设" />
+    <string id="ATPreDefault" text="默认" />
+    <string id="ATPreSeller" text="战利品出售" />
+    <string id="ATPreGlobal" text="跨城镇交易" />
+    <string id="ATPreLocal" text="本地交易" />
+    <string id="ATHeaderBase" text="基础选项" />
+    <string id="ATHeaderCustom" text="用户偏好" />
+    <string id="ATHeaderSpecial" text="特殊选项" />
+    <string id="ATHeaderTrade" text="买入 / 卖出选项" />
+    <string id="ATSimpleAI" text="基于绿/红价格交易（交易谣言会提升效果）" />
+    <string id="ATWeightedRadius" text="按距离对平均价加权" />
+    <string id="ATBuyThreshold" text="低于平均卖价的 X% 时买入" />
+    <string id="ATSellThreshold" text="高于平均卖价的 X% 时卖出" />
+    <string id="ATMaxCapacity" text="同一种货物最多占背包的 %" />
+    <string id="ATKeepGrainsMin" text="谷物保留下限" />
+    <string id="ATKeepGrainsMax" text="谷物保留上限" />
+    <string id="ATKeepConsumablesMin" text="其他消耗品保留下限" />
+    <string id="ATKeepConsumablesMax" text="其他消耗品保留上限" />
+    <string id="ATKeepHardwood" text="硬木保留量" />
+    <string id="ATHardwoodBuyThreshold" text="硬木补货时买入价低于平均买入价的 %" />
+    <string id="ATUseInventorySpace" text="Mod 最多可使用的背包空间 %" />
+    <string id="ATKeepWages" text="为部队工资保留足够 X 天的金币" />
+    <string id="ATSearchRadius" text="平均价搜索半径" />
+    <string id="ATWeaponsArmorTier" text="卖出 X 级及以下的武器和护甲" />
+    <string id="ATAltAT" text="使用热键 &lt;Alt + A + T&gt; 代替 &lt;Alt + A&gt;" />
+    <string id="ATJunkCattle" text="总是卖出所有牲畜" />
+    <string id="ATCargoHold" text="货舱" />
+    <string id="ATPartyInventory" text="队伍背包" />
+    <string id="ATSellFromBothRosters" text="港口：同时卖出另一个库存中的物品" />
+    <string id="ATSellSmithing" text="卖出木炭和锭" />
+    <string id="ATKeepSmelting" text="保留可熔炼武器" />
+    <string id="ATResupplyHardwood" text="将硬木补到“硬木保留量”设定值" />
+    <string id="ATMountTroops" text="为步行步兵买入并保留坐骑" />
+    <string id="ATMountTroopsWar" text="为步行步兵买入并保留战马" />
+    <string id="ATTradeMounts" text="交易坐骑" />
+    <string id="ATKeepWarMounts" text="战马保留下限" />
+    <string id="ATKeepSpareMounts" text="备用坐骑保留下限" />
+    <string id="ATMaxHerdTradePercent" text="Mod 最多可使用的牧群上限 %" />
+    <string id="ATMaxHorseGoldPerType" text="每类马匹用于交易的最大金币数" />
+    <string id="ATPortUseInventorySpace" text="Mod 最多可使用的货舱空间 %" />
+    <string id="ATPortMaxCapacity" text="同一种货物最多占货舱的 %" />
+    <string id="ATPortMaxItemCount" text="货舱中同一种货物的最大数量" />
+    <string id="ATPortMinBuyProfit" text="货舱中每 10 重量最低利润才买入" />
+    <string id="ATTabPorts" text="港口" />
+    <string id="ATHeaderPorts" text="港口" />
+    <string id="ATTabGeneral" text="常规" />
+    <string id="ATTabTrading" text="交易" />
+    <string id="ATTabSupplies" text="补给与坐骑" />
+    <string id="ATHeaderPrices" text="价格" />
+    <string id="ATHeaderGoldSpace" text="金币与空间" />
+    <string id="ATHeaderOther" text="热键" />
+    <string id="ATHeaderBuying" text="买入" />
+    <string id="ATHeaderSelling" text="卖出" />
+    <string id="ATHeaderWhatToTrade" text="交易物品" />
+    <string id="ATHeaderFood" text="食物" />
+    <string id="ATHeaderHardwood" text="硬木" />
+    <string id="ATHeaderHorses" text="坐骑与牧群" />
+    <string id="ATHeaderResupply" text="补货" />
+    <string id="ATHeaderTroopHorses" text="部队坐骑" />
+    <string id="ATMinBuyProfit" text="每 10 重量最低利润才买入" />
+    <string id="ATBuyProfitOverride" text="单件利润至少达到该金额时仍然买入" />
+    <string id="ATResupply" text="将食物补到“消耗品保留量”设定值" />
+    <string id="ATTradeHorses" text="交易驮马（待定）" />
+    <string id="ATTradeWeapons" text="交易武器（卖出低于 X 级的）" />
+    <string id="ATTradeArmor" text="交易护甲（卖出低于 X 级的）" />
+    <string id="ATTradeGoods" text="交易商品" />
+    <string id="ATTradeConsumables" text="交易消耗品" />
+    <string id="ATTradeLivestock" text="交易牲畜" />
+    <string id="ATAll" text="全部" />
+    <string id="ATInf" text="无限" />
+    <string id="ATBuy" text="买入" />
+    <string id="ATSell" text="卖出" />
+    <string id="ATDefault" text="默认：" />
+    <string id="ATDone" text="完成" />
+    <string id="ATCancel" text="取消" />
+    <string id="ATTypedValuesHint" text="点击滑块旁的数字输入数值，然后按 Enter 或点击其他地方确认。" />
+    <string id="ATHeaderProfiles" text="配置方案" />
+    <string id="ATProfileNameHint" text="方案名称" />
+    <string id="ATChooseProfile" text="选择一个方案" />
+    <string id="ATProfileSave" text="保存" />
+    <string id="ATProfileDelete" text="删除" />
+    <string id="ATNoProfiles" text="输入名称并点击“保存”，即可把当前设置保存为方案。" />
+    <string id="ATProfileNoName" text="请先输入方案名称。" />
+    <string id="ATProfileSaved" text="方案“{NAME}”已保存。" />
+    <string id="ATProfileSaveFailed" text="无法保存方案“{NAME}”。" />
+    <string id="ATProfileLoadFailed" text="无法读取方案“{NAME}”。" />
+    <string id="ATProfileOverwriteTitle" text="覆盖方案" />
+    <string id="ATProfileOverwrite" text="用当前设置替换方案“{NAME}”？" />
+    <string id="ATProfileDeleteTitle" text="删除方案" />
+    <string id="ATProfileDeleteConfirm" text="删除方案“{NAME}”？" />
+    <string id="ATProfileDeleteNone" text="请选择一个方案，或输入其名称后再删除。" />
+    <string id="ATProfileDeleted" text="方案“{NAME}”已删除。" />
+    <string id="ATYes" text="是" />
+    <string id="ATNo" text="否" />
+    <string id="ATFleetNotDocked" text="你的舰队未停靠在此港口。" />
+  </strings>
+</base>

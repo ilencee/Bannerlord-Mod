@@ -62,6 +62,14 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <Link>ModuleData\Languages\module_strings.xml</Link>
     </None>
+    <None Include="..\ModuleData\Languages\CNs\language_data.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>ModuleData\Languages\CNs\language_data.xml</Link>
+    </None>
+    <None Include="..\ModuleData\Languages\CNs\module_strings.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>ModuleData\Languages\CNs\module_strings.xml</Link>
+    </None>
   </ItemGroup>
 
 </Project>
