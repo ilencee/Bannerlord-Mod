@@ -1,11 +1,7 @@
-using System;
 using MCM.Abstractions.Attributes;
 using MCM.Abstractions.Attributes.v2;
 using MCM.Abstractions.Base.Global;
 using MCM.Common;
-using TaleWorlds.Library;
-using TownComprehensiveServices.Behaviors;
-using TownComprehensiveServices.Core;
 
 namespace TownComprehensiveServices.Settings
 {
@@ -58,11 +54,6 @@ namespace TownComprehensiveServices.Settings
         [SettingPropertyBool("启用任务面板", Order = 5, RequireRestart = false, HintText = "开启附近委托汇总与直接接取。")]
         [SettingPropertyGroup("功能开关")]
         public bool EnableTaskBoard { get; set; } = true;
-
-        [SettingPropertyBool("启用部队经验池", Order = 8, RequireRestart = false,
-            HintText = "全队共享经验：士兵获得的经验进入公共池，任何士兵升级都从池中扣除。关闭后完全走原版按兵种累计，池数据保留不清空。")]
-        [SettingPropertyGroup("功能开关")]
-        public bool EnableExperiencePool { get; set; } = true;
 
         // -------------------------------------------------------------------
         // 银行分组
@@ -251,21 +242,7 @@ namespace TownComprehensiveServices.Settings
         public int DonatePrisonerBaseValue { get; set; } = 100;
 
         // v0.7.1：「部队训练」整组已删除（服务类、训练费倍率、跨级惩罚、
-        // 两个从未实现的“强制升级”设置）。部队变强只走经验池 + 原版升级链。
-
-        // -------------------------------------------------------------------
-        // 经验池
-        // -------------------------------------------------------------------
-
-        [SettingPropertyInteger("经验池上限", 0, 999999, Order = 100, RequireRestart = false,
-            HintText = "经验池能囤积的上限（点数）。0 = 不限制。默认 100000，约够把一支满编队从 1 级推到 6 级。调低后按新上限夹取，已超出的部分在下次入池时丢弃。")]
-        [SettingPropertyGroup("经验池")]
-        public int ExperiencePoolMax { get; set; } = 100000;
-
-        [SettingPropertyFloatingInteger("阵亡扣回系数", 0f, 1f, Order = 101, RequireRestart = false,
-            HintText = "战斗阵亡时按「减员人数 × 该兵种升级经验成本 × 本系数」从池中扣回。默认 0 = 死兵不损失经验。实测 0.5 时一场败仗会扣掉数场胜仗的收益，建议保持 0 或 0.1。主动解散/卖兵/送人不扣。")]
-        [SettingPropertyGroup("经验池")]
-        public float PoolDeathPenaltyRatio { get; set; } = 0f;
+        // 两个从未实现的“强制升级”设置）。部队经验池已拆为独立 Mod：PartyExperiencePool。
 
         // -------------------------------------------------------------------
         // 调试
@@ -275,59 +252,5 @@ namespace TownComprehensiveServices.Settings
             HintText = "开启后记录每个物品成交、每次判定跳过原因、UI 可见性翻转等明细。日志在 文档\\Mount and Blade II Bannerlord\\Configs\\ModLogs\\TownComprehensiveServices.log。默认关闭；排障时再开启，改完立即生效。")]
         [SettingPropertyGroup("调试")]
         public bool EnableVerboseLog { get; set; } = false;
-
-        [SettingPropertyBool("显示可汇总经验", Order = 91, RequireRestart = false,
-            HintText = "在部队界面顶部显示全队士兵原生经验的汇总与「可升 N 名」。关闭只是不显示，不影响经验本身。")]
-        [SettingPropertyGroup("调试")]
-        public bool ShowExperiencePool { get; set; } = true;
-
-        [SettingPropertyBool("启用经验池调试命令", Order = 92, RequireRestart = false,
-            HintText = "开启后可在游戏开发者控制台使用：TownComprehensiveServices.pool_show / TownComprehensiveServices.pool_add 5000 / TownComprehensiveServices.pool_clear。默认关闭，避免正式存档误操作。")]
-        [SettingPropertyGroup("调试")]
-        public bool EnablePoolDebugCommands { get; set; } = false;
-
-        // -------------------------------------------------------------------
-        // 调试：直接在 MCM 里设池（v0.7.0）
-        // 这个数值本身只是「待应用的输入」，不会在载入设置时自动生效；
-        // 只有点下面的按钮才会真正写进池，避免每次启动游戏都把存档里的池覆盖掉。
-        // -------------------------------------------------------------------
-
-        [SettingPropertyInteger("调试用可汇总经验", 0, 999999, "0 点", Order = 93, RequireRestart = false,
-            HintText = "想让全队士兵经验汇总变成多少就填多少（会按「经验池上限」截断）。填完点下面的按钮。仅调试用，别在正式存档乱点。")]
-        [SettingPropertyGroup("调试")]
-        public int DebugPoolValue { get; set; } = 10000;
-
-        [SettingPropertyButton("应用可汇总经验", Content = "点击设置", Order = 94, RequireRestart = false,
-            HintText = "清空当前士兵经验并把上方数值分配到士兵身上。不打仗也能立刻测升级。")]
-        [SettingPropertyGroup("调试")]
-        public Action ApplyDebugPoolValue { get; set; } = () => ApplyDebugPoolValueImpl();
-
-        private static void ApplyDebugPoolValueImpl()
-        {
-            try
-            {
-                TownComprehensiveServicesSettings s = Instance;
-                if (s == null)
-                {
-                    ModLogger.Warn("[经验池] MCM 调试设池失败：设置实例为空");
-                    return;
-                }
-
-                if (ExperiencePoolBehavior.Instance == null)
-                {
-                    InformationManager.DisplayMessage(new InformationMessage("请先进入战役，再设置经验池"));
-                    ModLogger.Warn("[经验池] MCM 调试设池失败：尚未进入战役（Behavior 未创建）");
-                    return;
-                }
-
-                int after = ExperiencePoolBehavior.SetTo(s.DebugPoolValue);
-                InformationManager.DisplayMessage(new InformationMessage(
-                    "经验池已设为 " + after.ToString("N0") + " 点（调试）"));
-            }
-            catch (Exception e)
-            {
-                ModLogger.Error("[经验池] MCM 调试设池异常", e);
-            }
-        }
     }
 }

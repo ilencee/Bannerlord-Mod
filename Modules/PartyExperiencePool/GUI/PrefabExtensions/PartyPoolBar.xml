@@ -1,4 +1,4 @@
-<!--
+﻿<!--
   可汇总经验条：显示士兵原生经验的汇总，做成「标题下方的原版信息行」。
 
   视觉要点（v0.6.3）：
@@ -12,7 +12,7 @@
   - 本面板 Top + MarginTop=120、高 26 → 120..146，正好接在标题下沿；
   - 人物名字（CharacterInfo, MarginTop=150）在其下方，留 4px 不重叠。
 -->
-<ListPanel Id="TownComprehensiveServicesPartyPoolBar" IsVisible="@ShowExperiencePoolBar" WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="26" HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="120" StackLayout.LayoutMethod="HorizontalLeftToRight" DoNotPassEventsToChildren="true">
+<ListPanel Id="PartyExperiencePoolPartyPoolBar" IsVisible="@ShowExperiencePoolBar" WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="26" HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="120" StackLayout.LayoutMethod="HorizontalLeftToRight" DoNotPassEventsToChildren="true">
   <Children>
     <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" Brush="Party.Text.CenterName" Brush.FontSize="20" Text="@ExperiencePoolText" VerticalAlignment="Center" />
   </Children>

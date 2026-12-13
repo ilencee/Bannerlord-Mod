@@ -1,0 +1,16 @@
+<!--
+  物品栏「自动装备」按钮：角色展示区正下方居中。
+  注入 CenterPanel（角色区）Children 末尾，绝对定位。
+  - HorizontalAlignment=Center + 无 X 偏移：水平正中；
+  - VerticalAlignment=Bottom + MarginBottom=110：角色脚下、底部交易栏之上；
+  - TextWidget 用 OverlayPopup.ButtonText（原版按钮专用居中 brush），确保文字居中。
+-->
+<ListPanel Id="AutoEquipInventoryButtonPanel" IsVisible="@ShowAutoEquipButton" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="200" SuggestedHeight="44" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="110">
+  <Children>
+    <ButtonWidget Id="AutoEquipInventoryButton" DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="ButtonBrush2" Command.Click="ExecuteAutoEquip">
+      <Children>
+        <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="OverlayPopup.ButtonText" Brush.FontSize="20" Text="自动装备" />
+      </Children>
+    </ButtonWidget>
+  </Children>
+</ListPanel>

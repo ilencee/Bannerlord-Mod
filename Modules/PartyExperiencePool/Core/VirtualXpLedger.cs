@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using TaleWorlds.CampaignSystem;
@@ -6,7 +6,7 @@ using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.CampaignSystem.Settlements;
 
-namespace TownComprehensiveServices.Core
+namespace PartyExperiencePool.Core
 {
     /// <summary>
     /// 虚拟经验账本：经验的唯一真相源是士兵原生的 TroopRosterElement.Xp。
@@ -92,7 +92,7 @@ namespace TownComprehensiveServices.Core
         {
             get
             {
-                int cap = TownComprehensiveServices.Behaviors.ExperiencePoolBehavior.Cap;
+                int cap = PartyExperiencePool.Behaviors.ExperiencePoolBehavior.Cap;
                 return cap > 0 ? cap : int.MaxValue;
             }
         }
@@ -128,6 +128,12 @@ namespace TownComprehensiveServices.Core
                 }
             }
 
+            int strategy = 0;
+            PartyExperiencePool.Settings.PartyExperiencePoolSettings cfg =
+                PartyExperiencePool.Settings.PartyExperiencePoolSettings.Instance;
+            if (cfg != null) { strategy = cfg.XpContributionStrategy; }
+            if (strategy < 0 || strategy > 2) { strategy = 0; }
+
             var candidates = new List<Candidate>();
             for (int i = 0; i < roster.Count; i++)
             {
@@ -137,13 +143,25 @@ namespace TownComprehensiveServices.Core
                 int already = planned == null ? 0 : planned[i];
                 int xp = el.Xp - already;
                 if (xp <= 0) { continue; }
-                candidates.Add(new Candidate
+                bool canUpgrade = el.Character.UpgradeTargets != null && el.Character.UpgradeTargets.Length > 0;
+
+                int priority;
+                if (strategy == 1)
                 {
-                    Index = i,
-                    Xp = xp,
-                    // 优先消耗无法升级的兵种，尽量保留可升级兵种的经验。
-                    Priority = (el.Character.UpgradeTargets == null || el.Character.UpgradeTargets.Length == 0) ? 0 : 1
-                });
+                    // 策略1：优先抽经验最多的栈（priority 直接用负经验，升序即经验多的在前）。
+                    priority = -xp;
+                }
+                else if (strategy == 2)
+                {
+                    // 策略2：平均摊薄——按人数多的先抽，让分摊结果更接近比例。
+                    priority = -el.Number;
+                }
+                else
+                {
+                    // 策略0（默认）：优先抽无法升级的兵种，保留可升级兵种的经验。
+                    priority = canUpgrade ? 1 : 0;
+                }
+                candidates.Add(new Candidate { Index = i, Xp = xp, Priority = priority });
             }
 
             candidates.Sort(delegate (Candidate a, Candidate b)
@@ -151,6 +169,13 @@ namespace TownComprehensiveServices.Core
                 if (a.Priority != b.Priority) { return a.Priority.CompareTo(b.Priority); }
                 return b.Xp.CompareTo(a.Xp);
             });
+
+            // 策略2「平均摊薄」：不再一次性抽干单一栈，而是按轮次从所有候选里等比抽取，
+            // 保证每个有经验的栈都被削到相近水位，避免一个兵种被抽空。
+            if (strategy == 2)
+            {
+                return PickEvenly(candidates, roster, shortfall);
+            }
 
             int remaining = shortfall;
             for (int i = 0; i < candidates.Count && remaining > 0; i++)
@@ -167,6 +192,67 @@ namespace TownComprehensiveServices.Core
                 remaining -= take;
             }
             return remaining == 0 ? result : null;
+        }
+
+        /// <summary>
+        /// 策略2「平均摊薄」：多轮等比抽取，每轮按各栈剩余经验占总量比例分摊，
+        /// 谁都不会被一次抽干。最多 32 轮，避免极端小数导致的长循环。
+        /// </summary>
+        private static List<XpContribution> PickEvenly(
+            List<Candidate> candidates, TroopRoster roster, int shortfall)
+        {
+            var result = new List<XpContribution>();
+            var remainingByIndex = new Dictionary<int, int>();
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                remainingByIndex[candidates[i].Index] = candidates[i].Xp;
+            }
+
+            int need = shortfall;
+            for (int round = 0; round < 32 && need > 0; round++)
+            {
+                long total = 0;
+                for (int i = 0; i < candidates.Count; i++)
+                {
+                    int left;
+                    if (remainingByIndex.TryGetValue(candidates[i].Index, out left) && left > 0) { total += left; }
+                }
+                if (total <= 0) { break; }
+
+                int takenThisRound = 0;
+                for (int i = 0; i < candidates.Count && need > 0; i++)
+                {
+                    int idx = candidates[i].Index;
+                    int left;
+                    if (!remainingByIndex.TryGetValue(idx, out left) || left <= 0) { continue; }
+                    int share = (int)Math.Floor((double)left / total * need);
+                    if (share <= 0) { share = 1; }
+                    if (share > left) { share = left; }
+                    if (share > need) { share = need; }
+                    if (share <= 0) { continue; }
+
+                    Accumulate(result, idx, share, roster);
+                    remainingByIndex[idx] = left - share;
+                    takenThisRound += share;
+                    need -= share;
+                }
+                if (takenThisRound <= 0) { break; }
+            }
+            return need == 0 ? result : null;
+        }
+
+        private static void Accumulate(List<XpContribution> result, int index, int amount, TroopRoster roster)
+        {
+            for (int i = 0; i < result.Count; i++)
+            {
+                if (result[i].RosterIndex == index) { result[i].Amount += amount; return; }
+            }
+            result.Add(new XpContribution
+            {
+                Character = roster.GetElementCopyAtIndex(index).Character,
+                RosterIndex = index,
+                Amount = amount
+            });
         }
 
         /// <summary>

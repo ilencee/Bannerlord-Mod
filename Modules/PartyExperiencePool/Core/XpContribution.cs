@@ -1,8 +1,8 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Roster;
 
-namespace TownComprehensiveServices.Core
+namespace PartyExperiencePool.Core
 {
     /// <summary>一次跨士兵调度中，从某个士兵栈扣除的经验。</summary>
     public sealed class XpContribution

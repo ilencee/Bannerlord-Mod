@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Reflection;
 using HarmonyLib;
 using TaleWorlds.CampaignSystem;
@@ -7,10 +7,10 @@ using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Party;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
-using TownComprehensiveServices.Behaviors;
-using TownComprehensiveServices.Core;
+using PartyExperiencePool.Behaviors;
+using PartyExperiencePool.Core;
 
-namespace TownComprehensiveServices.Patches
+namespace PartyExperiencePool.Patches
 {
     /// <summary>
     /// 经验池运行时（虚拟汇总）。

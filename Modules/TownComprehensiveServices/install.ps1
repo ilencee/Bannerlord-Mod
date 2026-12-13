@@ -30,12 +30,10 @@ if (-not (Test-Path -LiteralPath $dllPath)) {
     throw "Build completed, but output DLL was not found: $dllPath"
 }
 
-# 2) 安装到游戏 Modules（先备份已存在的同名目录）
+# 2) 安装到游戏 Modules（直接覆盖，不生成备份目录）
 if (Test-Path -LiteralPath $targetModuleDir) {
-    $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
-    $backup = "$targetModuleDir`_backup_$stamp"
-    Move-Item -LiteralPath $targetModuleDir -Destination $backup -Force
-    Write-Host "Existing module backed up to: $backup"
+    Remove-Item -LiteralPath $targetModuleDir -Recurse -Force
+    Write-Host "Removed old install (no backup)"
 }
 
 New-Item -ItemType Directory -Force -Path $targetModuleDir | Out-Null

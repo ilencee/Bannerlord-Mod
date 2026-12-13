@@ -1,7 +1,7 @@
-using Bannerlord.UIExtenderEx.Attributes;
+﻿using Bannerlord.UIExtenderEx.Attributes;
 using Bannerlord.UIExtenderEx.Prefabs2;
 
-namespace TownComprehensiveServices.UI
+namespace PartyExperiencePool.UI
 {
     /// <summary>
     /// 部队界面注入「经验池余额」条。

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Bannerlord.UIExtenderEx.Attributes;
 using Bannerlord.UIExtenderEx.ViewModels;
 using TaleWorlds.CampaignSystem;
@@ -7,12 +7,12 @@ using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Party;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
-using TownComprehensiveServices.Behaviors;
-using TownComprehensiveServices.Core;
-using TownComprehensiveServices.Patches;
-using TownComprehensiveServices.Settings;
+using PartyExperiencePool.Behaviors;
+using PartyExperiencePool.Core;
+using PartyExperiencePool.Patches;
+using PartyExperiencePool.Settings;
 
-namespace TownComprehensiveServices.UI
+namespace PartyExperiencePool.UI
 {
     /// <summary>
     /// 部队界面顶部「经验池」条的数据源（挂在 PartyVM 上）。
@@ -58,7 +58,7 @@ namespace TownComprehensiveServices.UI
             get
             {
                 if (!ExperiencePoolBehavior.IsEnabled) { return false; }
-                TownComprehensiveServicesSettings s = TownComprehensiveServicesSettings.Instance;
+                PartyExperiencePoolSettings s = PartyExperiencePoolSettings.Instance;
                 return s == null || s.ShowExperiencePool;
             }
         }
@@ -71,7 +71,7 @@ namespace TownComprehensiveServices.UI
                 try
                 {
                     if (!ExperiencePoolBehavior.IsEnabled) { return ""; }
-                    TownComprehensiveServicesSettings s = TownComprehensiveServicesSettings.Instance;
+                    PartyExperiencePoolSettings s = PartyExperiencePoolSettings.Instance;
                     if (s != null && !s.ShowExperiencePool) { return ""; }
 
                     int nowMs = Environment.TickCount;

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>部队经验功能 · UI 预览稿</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; padding: 24px;
+    background: radial-gradient(ellipse at 50% 0%, #1a1410 0%, #0b0806 70%);
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Microsoft YaHei", serif;
+    color: #e2d3ac; user-select: none;
+  }
+  h2.top-title {
+    text-align: center; font-size: 15px; font-weight: normal;
+    color: #7e6c4e; letter-spacing: 2px; margin-bottom: 16px;
+  }
+  h2.top-title b { color: #c9a961; font-weight: 600; }
+
+  /* ---------- 场景切换 ---------- */
+  .tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
+  .tab-btn {
+    padding: 9px 22px; font-size: 15px; letter-spacing: 1px; cursor: pointer;
+    color: #9c8a67; background: linear-gradient(180deg,#2b2016,#1d150f);
+    border: 1px solid #4a3626; border-radius: 4px; font-family: inherit;
+    transition: all .15s;
+  }
+  .tab-btn:hover { color: #e8c87a; border-color: #8d7148; }
+  .tab-btn.active {
+    color: #f4dda0; font-weight: 600;
+    background: linear-gradient(180deg,#5c4429,#3d2c1c);
+    border-color: #c9a961; box-shadow: inset 0 0 12px rgba(232,200,122,.18);
+  }
+  .scene { display: none; }
+  .scene.active { display: block; }
+
+  /* ---------- 通用木框 ---------- */
+  .frame {
+    position: relative; width: 1060px; margin: 0 auto;
+    background: linear-gradient(135deg,#4a3626 0%,#2e2015 40%,#3a2a1c 100%);
+    border: 3px solid #6b5236; border-radius: 10px; padding: 14px;
+    box-shadow: 0 0 0 2px #17100b, 0 0 0 5px #4a3626, 0 24px 70px rgba(0,0,0,.8), inset 0 0 40px rgba(0,0,0,.6);
+  }
+  .inner {
+    background: linear-gradient(180deg,#1c150f,#241a12);
+    border: 2px solid #0e0a07; border-radius: 6px;
+    box-shadow: inset 0 0 26px rgba(0,0,0,.85); padding: 20px 24px;
+  }
+  .banner {
+    position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+    width: 420px; height: 60px; z-index: 2;
+    background: linear-gradient(180deg,#3b2b1c,#241a12);
+    border: 2px solid #7a5e3a; border-radius: 0 0 40px 40px / 0 0 18px 18px;
+    box-shadow: 0 6px 14px rgba(0,0,0,.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .banner h1 {
+    font-size: 22px; font-weight: 600; letter-spacing: 4px; color: #e8c87a;
+    text-shadow: 0 2px 3px #000, 0 0 12px rgba(232,200,122,.25);
+  }
+
+  /* ---------- 场景1：部队界面 ---------- */
+  .party-title { text-align: center; font-size: 42px; color: #e8d6a8; letter-spacing: 6px;
+    text-shadow: 0 2px 4px #000; margin: 12px 0 2px; }
+  .party-sub { text-align: center; font-size: 13px; color: #8c7b5e; margin-bottom: 14px; }
+  .pool-bar {
+    display: flex; align-items: center; gap: 12px; justify-content: center;
+    padding: 10px; margin: 0 auto 16px; max-width: 700px;
+    background: linear-gradient(180deg,#2b2016,#1d150f);
+    border: 1px solid #5c4429; border-radius: 6px;
+  }
+  .pool-text { font-size: 19px; color: #f0d99e; letter-spacing: 1px; }
+  .pool-text small { color: #9c8a67; font-size: 14px; }
+  .btn {
+    padding: 7px 15px; font-size: 14px; font-family: inherit; cursor: pointer;
+    color: #e8c87a; background: linear-gradient(180deg,#5c4429,#3d2c1c);
+    border: 1px solid #a98853; border-radius: 4px; transition: all .15s;
+  }
+  .btn:hover { background: linear-gradient(180deg,#6d5130,#4a3626); border-color: #e8c87a; }
+  .btn.ghost { background: linear-gradient(180deg,#2b2016,#1d150f); border-color: #6b5236; color: #b9a279; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  table.troops { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.troops th {
+    color: #a98853; font-weight: normal; font-size: 13px; letter-spacing: 1px;
+    padding: 8px 10px; border-bottom: 1px solid #5c4429; text-align: left;
+  }
+  table.troops td { padding: 9px 10px; border-bottom: 1px solid #332618; vertical-align: middle; }
+  table.troops tr:hover td { background: rgba(232,200,122,.05); }
+  .troop-name { color: #e2d3ac; }
+  .troop-name .tag { font-size: 11px; color: #7e9c6a; margin-left: 6px; }
+  .num { color: #c9b98c; text-align: center; width: 70px; }
+  .xp-wrap { width: 230px; }
+  .xp-bar { height: 9px; background: #120d09; border: 1px solid #3d2c1c; border-radius: 5px; overflow: hidden; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg,#7a9c4e,#b8d070); }
+  .xp-fill.low { background: linear-gradient(90deg,#8a6a3a,#c9a961); }
+  .xp-label { font-size: 11px; color: #8c7b5e; margin-top: 3px; }
+  .ops { display: flex; gap: 6px; }
+  .icon-btn {
+    padding: 4px 9px; font-size: 12px; font-family: inherit; cursor: pointer;
+    color: #9c8a67; background: #1d150f; border: 1px solid #4a3626; border-radius: 3px;
+  }
+  .icon-btn.locked { color: #e8c87a; border-color: #a98853; background: #3d2c1c; }
+  .icon-btn:hover { border-color: #a98853; }
+  .pay-line { text-align: center; color: #b9a279; font-size: 14px; margin-top: 14px;
+    padding-top: 12px; border-top: 1px solid #4a3626; }
+  .pay-line b { color: #f0d99e; }
+
+  /* ---------- 场景2：转职窗口 ---------- */
+  .transfer-body { display: flex; gap: 16px; margin-top: 18px; min-height: 320px; }
+  .col { flex: 1; min-width: 0; }
+  .col-title { font-size: 14px; color: #a98853; letter-spacing: 2px; text-align: center;
+    padding-bottom: 8px; border-bottom: 1px solid #4a3626; margin-bottom: 10px; }
+  .list { border: 1px solid #4a3626; border-radius: 4px; background: #140f0b; padding: 6px; height: 268px; overflow: auto; }
+  .item {
+    padding: 9px 11px; margin-bottom: 4px; border: 1px solid transparent; border-radius: 3px;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .item:hover { background: rgba(232,200,122,.06); }
+  .item.sel { background: linear-gradient(180deg,#5c4429,#3d2c1c); border-color: #c9a961; }
+  .item .nm { color: #e2d3ac; font-size: 14px; }
+  .item .meta { color: #8c7b5e; font-size: 12px; }
+  .arrow-col { display: flex; align-items: center; justify-content: center; width: 40px; flex: 0 0 40px; }
+  .arrow-col span { font-size: 30px; color: #a98853; }
+  .transfer-foot { display: flex; align-items: center; justify-content: center; gap: 26px;
+    margin-top: 18px; padding-top: 16px; border-top: 1px solid #4a3626; }
+  .qty { display: flex; align-items: center; gap: 8px; }
+  .qty button { width: 30px; height: 30px; font-size: 18px; font-family: inherit; cursor: pointer;
+    color: #e8c87a; background: #2b2016; border: 1px solid #6b5236; border-radius: 3px; }
+  .qty input { width: 54px; height: 30px; text-align: center; font-size: 16px; font-family: inherit;
+    color: #f0d99e; background: #120d09; border: 1px solid #6b5236; border-radius: 3px; }
+  .cost { font-size: 14px; color: #b9a279; }
+  .cost b { color: #f0d99e; font-size: 17px; }
+  .cost .sep { color: #5c4429; margin: 0 10px; }
+  .note { font-size: 12px; color: #7e6c4e; text-align: center; margin-top: 14px; line-height: 1.6; }
+
+  /* ---------- 场景3：策略设置 ---------- */
+  .settings-body { margin-top: 18px; }
+  .group { margin-bottom: 22px; }
+  .group h3 { font-size: 14px; color: #a98853; letter-spacing: 2px; font-weight: normal;
+    padding-bottom: 7px; border-bottom: 1px solid #4a3626; margin-bottom: 12px; }
+  .opts { display: flex; flex-direction: column; gap: 7px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 11px; padding: 10px 13px;
+    background: #140f0b; border: 1px solid #3d2c1c; border-radius: 4px; cursor: pointer;
+  }
+  .opt:hover { border-color: #6b5236; }
+  .opt.sel { background: linear-gradient(180deg,#3d2c1c,#2b2016); border-color: #c9a961; }
+  .radio { width: 15px; height: 15px; flex: 0 0 15px; margin-top: 2px; border-radius: 50%;
+    border: 2px solid #6b5236; background: #120d09; }
+  .opt.sel .radio { border-color: #e8c87a; box-shadow: inset 0 0 0 3px #120d09, inset 0 0 0 8px #e8c87a; }
+  .opt .txt b { display: block; color: #e2d3ac; font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .opt .txt span { color: #8c7b5e; font-size: 12px; line-height: 1.5; }
+  .opt .txt em { color: #c9a961; font-style: normal; }
+  .cap { font-size: 12px; color: #6f6047; text-align: center; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<h2 class="top-title">部队经验功能 UI 预览 · <b>非运行文件</b>，仅用于确认交互与布局</h2>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="show(0,this)">① 部队界面</button>
+  <button class="tab-btn" onclick="show(1,this)">② 兵种转职窗口</button>
+  <button class="tab-btn" onclick="show(2,this)">③ 经验策略设置</button>
+</div>
+
+<!-- ============ 场景 1 ============ -->
+<div class="scene active" id="s0">
+<div class="frame"><div class="inner">
+  <div class="party-title">部　队</div>
+  <div class="party-sub">帝国 · 第 3 军团　|　总人数 48　|　薪金 128/日</div>
+
+  <div class="pool-bar">
+    <span class="pool-text">可汇总经验 <b>12,430</b> <small>· 可升 8 名</small></span>
+    <button class="btn ghost" onclick="alert('演示：打开经验策略设置（对应场景③）')">经验调度</button>
+    <button class="btn" onclick="show(1,document.querySelectorAll('.tab-btn')[1])">兵种转职</button>
+  </div>
+
+  <table class="troops">
+    <thead><tr>
+      <th style="width:34%">兵种</th><th class="num">人数</th>
+      <th>经验进度</th><th style="width:150px">操作</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td class="troop-name">帝国新兵<span class="tag">可升 2 级</span></td>
+        <td class="num">12</td>
+        <td class="xp-wrap"><div class="xp-bar"><div class="xp-fill" style="width:78%"></div></div>
+          <div class="xp-label">156 / 200 · 距升级 44</div></td>
+        <td><div class="ops"><button class="icon-btn" onclick="toggleLock(this)">锁定</button>
+          <button class="icon-btn" onclick="show(1,document.querySelectorAll('.tab-btn')[1])">转职</button></div></td>
+      </tr>
+      <tr>
+        <td class="troop-name">帝国步兵<span class="tag">可升 1 级</span></td>
+        <td class="num">9</td>
+        <td class="xp-wrap"><div class="xp-bar"><div class="xp-fill low" style="width:35%"></div></div>
+          <div class="xp-label">140 / 400 · 距升级 260</div></td>
+        <td><div class="ops"><button class="icon-btn" onclick="toggleLock(this)">锁定</button>
+          <button class="icon-btn" onclick="show(1,document.querySelectorAll('.tab-btn')[1])">转职</button></div></td>
+      </tr>
+      <tr>
+        <td class="troop-name">帝国弓兵<span class="tag">可升 1 级</span></td>
+        <td class="num">7</td>
+        <td class="xp-wrap"><div class="xp-bar"><div class="xp-fill" style="width:62%"></div></div>
+          <div class="xp-label">248 / 400 · 距升级 152</div></td>
+        <td><div class="ops"><button class="icon-btn" onclick="toggleLock(this)">锁定</button>
+          <button class="icon-btn" onclick="show(1,document.querySelectorAll('.tab-btn')[1])">转职</button></div></td>
+      </tr>
+      <tr>
+        <td class="troop-name">帝国骑兵</td>
+        <td class="num">5</td>
+        <td class="xp-wrap"><div class="xp-bar"><div class="xp-fill low" style="width:18%"></div></div>
+          <div class="xp-label">90 / 500 · 距升级 410</div></td>
+        <td><div class="ops"><button class="icon-btn" onclick="toggleLock(this)">锁定</button>
+          <button class="icon-btn" onclick="show(1,document.querySelectorAll('.tab-btn')[1])">转职</button></div></td>
+      </tr>
+      <tr>
+        <td class="troop-name">瓦兰迪亚雇佣兵<span class="tag" style="color:#a07a5e">无升级目标</span></td>
+        <td class="num">3</td>
+        <td class="xp-wrap"><div class="xp-bar"><div class="xp-fill" style="width:100%"></div></div>
+          <div class="xp-label">620 / — · 可被调度给其他兵种</div></td>
+        <td><div class="ops"><button class="icon-btn" onclick="toggleLock(this)">锁定</button>
+          <button class="icon-btn" disabled>转职</button></div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pay-line">你将支付 <b>0</b> 经验　·　调度策略：<b>保护可升级兵种</b>　·　阵亡经验：<b>继承到全队</b></div>
+</div></div>
+</div>
+
+<!-- ============ 场景 2 ============ -->
+<div class="scene" id="s1">
+<div class="frame"><div class="inner">
+  <div class="banner"><h1>兵 种 转 职</h1></div>
+  <div class="party-sub" style="margin-top:26px">选择队伍中的兵种与转职目标 · 转职保留该栈经验，不改变原版升级链</div>
+
+  <div class="transfer-body">
+    <div class="col">
+      <div class="col-title">队 伍 中 的 兵 种</div>
+      <div class="list">
+        <div class="item sel" onclick="pick(this,'src')"><span class="nm">帝国步兵</span><span class="meta">9 人 · 140 经验</span></div>
+        <div class="item" onclick="pick(this,'src')"><span class="nm">帝国新兵</span><span class="meta">12 人 · 156 经验</span></div>
+        <div class="item" onclick="pick(this,'src')"><span class="nm">帝国弓兵</span><span class="meta">7 人 · 248 经验</span></div>
+        <div class="item" onclick="pick(this,'src')"><span class="nm">帝国骑兵</span><span class="meta">5 人 · 90 经验</span></div>
+      </div>
+    </div>
+    <div class="arrow-col"><span>➜</span></div>
+    <div class="col">
+      <div class="col-title">转 职 目 标</div>
+      <div class="list">
+        <div class="item sel" onclick="pick(this,'dst')"><span class="nm">帝国弓兵</span><span class="meta">同级 · 远程</span></div>
+        <div class="item" onclick="pick(this,'dst')"><span class="nm">帝国骑兵</span><span class="meta">同级 · 骑兵</span></div>
+        <div class="item" onclick="pick(this,'dst')"><span class="nm">帝国盾兵</span><span class="meta">同级 · 步兵</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="transfer-foot">
+    <div class="qty">
+      <span style="color:#a98853;font-size:14px">人数</span>
+      <button onclick="chgQty(-1)">−</button>
+      <input id="qty" value="5" readonly>
+      <button onclick="chgQty(1)">＋</button>
+    </div>
+    <div class="cost">消耗经验 <b id="costXp">800</b><span class="sep">|</span>金币 <b id="costGold">450</b></div>
+    <button class="btn" onclick="alert('演示：确认转职')">确认转职</button>
+    <button class="btn ghost" onclick="show(0,document.querySelectorAll('.tab-btn')[0])">取消</button>
+  </div>
+  <div class="note">目标列表由「同等级 / 同文化」推导（静态映射表），不修改原版升级链。转职后原兵种栈经验会转移到目标栈。</div>
+</div></div>
+</div>
+
+<!-- ============ 场景 3 ============ -->
+<div class="scene" id="s2">
+<div class="frame"><div class="inner">
+  <div class="settings-body">
+
+    <div class="group">
+      <h3>经验调度策略</h3>
+      <div class="opts">
+        <div class="opt sel" onclick="pickOpt(this)"><div class="radio"></div><div class="txt">
+          <b>保护可升级兵种 <em>（当前行为）</em></b>
+          <span>优先从「无升级目标」的兵种栈抽经验，尽量保留能升级的兵种。</span></div></div>
+        <div class="opt" onclick="pickOpt(this)"><div class="radio"></div><div class="txt">
+          <b>优先消耗高经验栈</b>
+          <span>谁的经验最多就先抽谁，快速把零散经验集中给目标兵种。</span></div></div>
+        <div class="opt" onclick="pickOpt(this)"><div class="radio"></div><div class="txt">
+          <b>平均摊薄</b>
+          <span>按各兵种栈人数比例分摊消耗，避免单一兵种被抽空。</span></div></div>
+        <div class="opt" onclick="pickOpt(this)"><div class="radio"></div><div class="txt">
+          <b>只从锁定外兵种抽取</b>
+          <span>配合部队界面的「锁定」按钮，只使用未锁定兵种的经验。</span></div></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>阵亡经验处理</h3>
+      <div class="opts">
+        <div class="opt" onclick="pickOpt(this)"><div class="radio"></div><div class="txt">
+          <b>原版（不干预）</b>
+          <span>完全交给原版：单个士兵战死不掉经验，整个兵种栈打光时该栈经验随之消失。</span></div></div>
+        <div class="opt" onclick="pickOpt(this)"><div class="radio"></div><div class="txt">
+          <b>阵亡扣回 <em>（惩罚，系数可调）</em></b>
+          <span>战斗结束按「减员人数 × 升级成本 × 系数」从存活士兵经验中扣回。系数默认 0。</span></div></div>
+        <div class="opt sel" onclick="pickOpt(this)"><div class="radio"></div><div class="txt">
+          <b>阵亡继承 <em>（补偿，推荐）</em></b>
+          <span>兵种栈团灭时，把该栈经验抢救出来撒给存活士兵，由调度策略决定优先给谁。与扣回互斥。</span></div></div>
+      </div>
+    </div>
+
+    <div class="group" style="margin-bottom:0">
+      <h3>显示</h3>
+      <div class="opts">
+        <div class="opt sel" onclick="pickOpt(this)"><div class="radio"></div><div class="txt">
+          <b>在部队界面显示经验条与操作按钮</b>
+          <span>顶部汇总条、每兵种行的「锁定 / 转职」按钮。</span></div></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="cap">灰色小字为说明文案；选中态仅用于预览，实际由 MCM 配置项驱动</div>
+</div></div>
+</div>
+
+<script>
+  function show(i, btn) {
+    document.querySelectorAll('.scene').forEach((s, k) => s.classList.toggle('active', k === i));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function toggleLock(b) {
+    const on = b.classList.toggle('locked');
+    b.textContent = on ? '已锁定' : '锁定';
+  }
+  function pick(el, kind) {
+    el.parentElement.querySelectorAll('.item').forEach(i => i.classList.remove('sel'));
+    el.classList.add('sel');
+    updateCost();
+  }
+  function pickOpt(el) {
+    el.parentElement.querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+    el.classList.add('sel');
+  }
+  let qty = 5;
+  function chgQty(d) {
+    qty = Math.max(1, Math.min(20, qty + d));
+    document.getElementById('qty').value = qty;
+    updateCost();
+  }
+  function updateCost() {
+    document.getElementById('costXp').textContent = (160 * qty).toLocaleString();
+    document.getElementById('costGold').textContent = (90 * qty).toLocaleString();
+  }
+</script>
+</body>
+</html>

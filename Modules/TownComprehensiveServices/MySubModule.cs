@@ -135,10 +135,7 @@ namespace TownComprehensiveServices
             try
             {
                 TownComprehensiveServices.Services.TaskBoardService.ClearCache();
-                // 经验池运行时状态（镜像基线/抑制计数）也必须在进新战役前复位，
-                // 否则上一份存档的 element 值会被当成本次新经验重复入池。
-                TownComprehensiveServices.Patches.ExperiencePoolRuntime.ResetAll();
-                ModLogger.Log("[TownComprehensiveServices] 跨存档静态缓存已清空（含经验池运行态）");
+                ModLogger.Log("[TownComprehensiveServices] 跨存档静态缓存已清空");
             }
             catch (Exception e)
             {
@@ -161,19 +158,6 @@ namespace TownComprehensiveServices
             catch (Exception e)
             {
                 ModLogger.Error("TownComprehensiveServicesBehavior 注册失败", e);
-            }
-
-            // v0.5 第 1 步：部队经验池存档行为。
-            // 本步只做「存储 + 调试读写」，不 patch 任何原版升级逻辑，
-            // 因此即使出问题也只影响池的数字，不影响原版升级。
-            try
-            {
-                campaignStarter.AddBehavior(new ExperiencePoolBehavior());
-                ModLogger.Log("ExperiencePoolBehavior 已注册（经验池存储层，未接入升级逻辑）");
-            }
-            catch (Exception e)
-            {
-                ModLogger.Error("ExperiencePoolBehavior 注册失败", e);
             }
 
             // v0.4 修复：菜单注册已移到 TownComprehensiveServicesBehavior 的 OnSessionLaunchedEvent 回调中，

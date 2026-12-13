@@ -1,0 +1,70 @@
+<Project Sdk="Microsoft.NET.Sdk" InitialTargets="ValidateBannerlordGameDir">
+
+  <PropertyGroup>
+    <!-- 目标：Bannerlord 1.5.7（PC/Steam）。 -->
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>PartyExperiencePool</AssemblyName>
+    <RootNamespace>PartyExperiencePool</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+
+    <OutputPath>bin\Win64_Shipping_Client\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <!-- 游戏目录参数化，优先级：命令行 -p:BannerlordGameDir=... > 环境变量 BANNERLORD_GAME_DIR。 -->
+  <PropertyGroup>
+    <BannerlordGameDir Condition="'$(BannerlordGameDir)' == ''">$(BANNERLORD_GAME_DIR)</BannerlordGameDir>
+    <BannerlordBinDir>$(BannerlordGameDir)\bin\Win64_Shipping_Client</BannerlordBinDir>
+    <UIExtenderExDir>$(BannerlordGameDir)\Modules\Bannerlord.UIExtenderEx\bin\Win64_Shipping_Client</UIExtenderExDir>
+  </PropertyGroup>
+
+  <Target Name="ValidateBannerlordGameDir">
+    <Error Condition="'$(BannerlordGameDir)' == ''"
+           Text="请设置 BannerlordGameDir（命令行 -p:BannerlordGameDir=...）或环境变量 BANNERLORD_GAME_DIR。" />
+    <Error Condition="!Exists('$(BannerlordBinDir)\TaleWorlds.MountAndBlade.dll')"
+           Text="BannerlordGameDir 无效或缺少 TaleWorlds.MountAndBlade.dll：$(BannerlordGameDir)" />
+  </Target>
+
+  <ItemGroup>
+    <!-- 编译期引用、运行时由前置 Mod 提供，不打包进本 Mod -->
+    <PackageReference Include="Bannerlord.MCM" Version="5.13.1" IncludeAssets="compile" />
+    <PackageReference Include="Lib.Harmony" Version="2.4.2" IncludeAssets="compile" />
+    <PackageReference Include="Bannerlord.UIExtenderEx.Analyzers" Version="3.0.*" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- 游戏本体程序集：只引用不复制（Private=false） -->
+  <ItemGroup>
+    <Reference Include="TaleWorlds.Core"><HintPath>$(BannerlordBinDir)\TaleWorlds.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.CampaignSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.CampaignSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.MountAndBlade"><HintPath>$(BannerlordBinDir)\TaleWorlds.MountAndBlade.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Library"><HintPath>$(BannerlordBinDir)\TaleWorlds.Library.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Localization"><HintPath>$(BannerlordBinDir)\TaleWorlds.Localization.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.ObjectSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.ObjectSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.SaveSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.SaveSystem.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- 部队界面注入（UIExtenderEx ViewModelMixin / PrefabExtension）所需程序集 -->
+  <ItemGroup>
+    <Reference Include="TaleWorlds.Engine.GauntletUI"><HintPath>$(BannerlordBinDir)\TaleWorlds.Engine.GauntletUI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.GauntletUI"><HintPath>$(BannerlordBinDir)\TaleWorlds.GauntletUI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.GauntletUI.Data"><HintPath>$(BannerlordBinDir)\TaleWorlds.GauntletUI.Data.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.InputSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.InputSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.ScreenSystem"><HintPath>$(BannerlordBinDir)\TaleWorlds.ScreenSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.CampaignSystem.ViewModelCollection"><HintPath>$(BannerlordBinDir)\TaleWorlds.CampaignSystem.ViewModelCollection.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Core.ViewModelCollection"><HintPath>$(BannerlordBinDir)\TaleWorlds.Core.ViewModelCollection.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Bannerlord.UIExtenderEx"><HintPath>$(UIExtenderExDir)\Bannerlord.UIExtenderEx.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- PrefabExtension 注入的 XML 随产物输出 -->
+  <ItemGroup>
+    <None Update="GUI\Prefabs\*.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="GUI\PrefabExtensions\*.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

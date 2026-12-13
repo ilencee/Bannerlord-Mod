@@ -1,13 +1,13 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.MapEvents;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Roster;
-using TownComprehensiveServices.Core;
-using TownComprehensiveServices.Settings;
+using PartyExperiencePool.Core;
+using PartyExperiencePool.Settings;
 
-namespace TownComprehensiveServices.Behaviors
+namespace PartyExperiencePool.Behaviors
 {
     /// <summary>
     /// 经验池兼容层。
@@ -19,6 +19,7 @@ namespace TownComprehensiveServices.Behaviors
     public class ExperiencePoolBehavior : CampaignBehaviorBase
     {
         private const int CurrentDataVersion = 2;
+        // 存档键沿用旧模块名，保证从 TownComprehensiveServices 拆出后老存档的经验不丢。
         private const string DataVersionKey = "TownComprehensiveServices_Pool_DataVersion";
         private const string PoolXpKey = "TownComprehensiveServices_Pool_Xp";
 
@@ -26,8 +27,14 @@ namespace TownComprehensiveServices.Behaviors
         // 旧版全局池余额，仅用于迁移到士兵原生 XP；迁移后应为 0。
         private int _poolXp;
 
-        // 战斗快照：兵种 -> 战前人数。只在战斗中比较，避免把解散/卖兵算成阵亡。
-        private readonly Dictionary<CharacterObject, int> _preBattle = new Dictionary<CharacterObject, int>();
+        // 战斗快照：兵种 -> 战前(人数, 该栈经验)。只在战斗中比较，避免把解散/卖兵算成阵亡。
+        private struct PreBattleSnapshot
+        {
+            public int Number;
+            public int Xp;
+        }
+        private readonly Dictionary<CharacterObject, PreBattleSnapshot> _preBattle =
+            new Dictionary<CharacterObject, PreBattleSnapshot>();
         private bool _battleTracked;
         // 当前正在跟踪的 MapEvent。连续遭遇战时 Started 会高频触发，
         // 用实例比对避免把同一场战斗反复记快照、也避免多事件互相覆盖。
@@ -117,7 +124,7 @@ namespace TownComprehensiveServices.Behaviors
         {
             get
             {
-                TownComprehensiveServicesSettings s = TownComprehensiveServicesSettings.Instance;
+                PartyExperiencePoolSettings s = PartyExperiencePoolSettings.Instance;
                 if (s == null || s.ExperiencePoolMax <= 0) { return int.MaxValue; }
                 return s.ExperiencePoolMax;
             }
@@ -128,7 +135,7 @@ namespace TownComprehensiveServices.Behaviors
         {
             get
             {
-                TownComprehensiveServicesSettings s = TownComprehensiveServicesSettings.Instance;
+                PartyExperiencePoolSettings s = PartyExperiencePoolSettings.Instance;
                 return s != null && s.EnableExperiencePool;
             }
         }
@@ -249,7 +256,7 @@ namespace TownComprehensiveServices.Behaviors
                 {
                     TroopRosterElement el = roster.GetElementCopyAtIndex(i);
                     if (el.Character == null || el.Character.IsHero) { continue; }
-                    _preBattle[el.Character] = el.Number;
+                    _preBattle[el.Character] = new PreBattleSnapshot { Number = el.Number, Xp = el.Xp };
                 }
                 _trackedEvent = mapEvent;
                 _battleTracked = true;
@@ -273,42 +280,79 @@ namespace TownComprehensiveServices.Behaviors
 
                 if (!IsEnabled) { _preBattle.Clear(); return; }
 
-                float ratio = 0f;
-                TownComprehensiveServicesSettings s = TownComprehensiveServicesSettings.Instance;
-                if (s != null) { ratio = s.PoolDeathPenaltyRatio; }
-                if (ratio <= 0f) { _preBattle.Clear(); return; }
+                PartyExperiencePoolSettings s = PartyExperiencePoolSettings.Instance;
+                int mode = s == null ? 0 : s.DeathXpMode;
+                if (mode < 0 || mode > 2) { mode = 0; }
+                if (mode == 0) { _preBattle.Clear(); return; } // 原版不干预
 
                 MobileParty party = MobileParty.MainParty;
                 if (party == null || party.MemberRoster == null) { _preBattle.Clear(); return; }
-
                 TroopRoster roster = party.MemberRoster;
-                int penalty = 0;
-                int lostAll = 0;
 
-                foreach (KeyValuePair<CharacterObject, int> kv in _preBattle)
+                if (mode == 1)
                 {
-                    int now = roster.GetTroopCount(kv.Key);
-                    int lost = kv.Value - now;
-                    if (lost <= 0) { continue; }
-
-                    int cost = TownComprehensiveServices.Patches.ExperiencePoolRuntime.GetMaxUpgradeXpCost(kv.Key);
-                    if (cost <= 0) { continue; }
-
-                    penalty += (int)Math.Round(lost * cost * ratio);
-                    lostAll += lost;
+                    ApplyDeathPenalty(roster, s == null ? 0f : s.PoolDeathPenaltyRatio);
+                }
+                else
+                {
+                    ApplyDeathInheritance(roster);
                 }
                 _preBattle.Clear();
-
-                if (penalty <= 0) { return; }
-
-                int deducted = DeductUpTo(penalty);
-                ModLogger.Log("[经验池] 阵亡扣回：减员 " + lostAll + " 人，应扣 " + penalty
-                    + "，实扣 " + deducted + "（系数 " + ratio + "），池=" + CurrentXp);
             }
             catch (Exception e)
             {
-                ModLogger.Error("[经验池] 阵亡扣回失败", e);
+                ModLogger.Error("[经验池] 阵亡经验处理失败", e);
             }
+        }
+
+        /// <summary>模式1：按「减员人数 × 该兵种升级成本 × 系数」从存活士兵经验中扣回。</summary>
+        private void ApplyDeathPenalty(TroopRoster roster, float ratio)
+        {
+            if (ratio <= 0f) { return; }
+            int penalty = 0;
+            int lostAll = 0;
+            foreach (KeyValuePair<CharacterObject, PreBattleSnapshot> kv in _preBattle)
+            {
+                int now = roster.GetTroopCount(kv.Key);
+                int lost = kv.Value.Number - now;
+                if (lost <= 0) { continue; }
+                int cost = PartyExperiencePool.Patches.ExperiencePoolRuntime.GetMaxUpgradeXpCost(kv.Key);
+                if (cost <= 0) { continue; }
+                penalty += (int)Math.Round(lost * cost * ratio);
+                lostAll += lost;
+            }
+            if (penalty <= 0) { return; }
+            int deducted = DeductUpTo(penalty);
+            ModLogger.Log("[经验池] 阵亡扣回：减员 " + lostAll + " 人，应扣 " + penalty
+                + "，实扣 " + deducted + "（系数 " + ratio + "），池=" + CurrentXp);
+        }
+
+        /// <summary>
+        /// 模式2：兵种整栈打光时，把战前该栈的经验抢救出来，撒回仍存活的士兵。
+        /// 单个士兵战死但栈还在的情况不处理——原版本来就把经验留在栈上，无需干预。
+        /// </summary>
+        private void ApplyDeathInheritance(TroopRoster roster)
+        {
+            long recovered = 0;
+            int wipedStacks = 0;
+            foreach (KeyValuePair<CharacterObject, PreBattleSnapshot> kv in _preBattle)
+            {
+                if (kv.Value.Number <= 0 || kv.Value.Xp <= 0) { continue; }
+                int now = roster.GetTroopCount(kv.Key);
+                if (now > 0) { continue; } // 栈还在，经验本就留在栈上
+
+                recovered += kv.Value.Xp;
+                wipedStacks++;
+            }
+            if (recovered <= 0) { return; }
+
+            // 撒回存活士兵：AddXp 内部按调度上限与写入规则分配到各栈。
+            int cap = Cap;
+            long toAdd = recovered;
+            if (cap > 0 && cap != int.MaxValue && toAdd > cap) { toAdd = cap; }
+            int added = VirtualXpLedger.AddXp(roster, (int)Math.Min(toAdd, int.MaxValue));
+            ModLogger.Log("[经验池] 阵亡继承：整栈打光 " + wipedStacks + " 个，抢救 " + recovered
+                + "，实际撒回 " + added + "，池=" + CurrentXp);
         }
     }
 }

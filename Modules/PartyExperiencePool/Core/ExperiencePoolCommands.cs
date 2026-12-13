@@ -1,26 +1,26 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Library;
-using TownComprehensiveServices.Behaviors;
-using TownComprehensiveServices.Settings;
+using PartyExperiencePool.Behaviors;
+using PartyExperiencePool.Settings;
 
-namespace TownComprehensiveServices.Core
+namespace PartyExperiencePool.Core
 {
     /// <summary>
     /// 经验池调试命令（开发期免打仗攒经验）。
     ///
     /// 用法（游戏内开发者控制台）：
-    ///   TownComprehensiveServices.pool_show            查看当前余额 / 上限 / 开关
-    ///   TownComprehensiveServices.pool_add 5000        加 5000（受上限约束，返回实际增加量）
-    ///   TownComprehensiveServices.pool_clear           清零
+    ///   PartyExperiencePool.pool_show            查看当前余额 / 上限 / 开关
+    ///   PartyExperiencePool.pool_add 5000        加 5000（受上限约束，返回实际增加量）
+    ///   PartyExperiencePool.pool_clear           清零
     ///
     /// 前提：
     /// 1. MCM → 调试 → 「启用经验池调试命令」打开（默认关，避免正式档误操作）；
     /// 2. 游戏已开启开发者控制台。
     ///
     /// 命名方式说明：Bannerlord 的 `CommandLineArgumentFunction` 是
-    /// (函数名, 分组名)，调用写作 `分组名.函数名`。这里分组名固定 "TownComprehensiveServices"，
+    /// (函数名, 分组名)，调用写作 `分组名.函数名`。这里分组名固定 "PartyExperiencePool"，
     /// 与内置 `campaign.xxx` 同一形态，避免多点号解析歧义。
     /// </summary>
     public static class ExperiencePoolCommands
@@ -29,7 +29,7 @@ namespace TownComprehensiveServices.Core
         {
             get
             {
-                TownComprehensiveServicesSettings s = TownComprehensiveServicesSettings.Instance;
+                PartyExperiencePoolSettings s = PartyExperiencePoolSettings.Instance;
                 return s != null && s.EnablePoolDebugCommands;
             }
         }
@@ -43,7 +43,7 @@ namespace TownComprehensiveServices.Core
             }
         }
 
-        [CommandLineFunctionality.CommandLineArgumentFunction("pool_show", "TownComprehensiveServices")]
+        [CommandLineFunctionality.CommandLineArgumentFunction("pool_show", "PartyExperiencePool")]
         public static string Show(List<string> args)
         {
             if (!Ready()) { return NotReadyText(); }
@@ -51,13 +51,13 @@ namespace TownComprehensiveServices.Core
                 + "（总开关=" + (ExperiencePoolBehavior.IsEnabled ? "开" : "关") + "）";
         }
 
-        [CommandLineFunctionality.CommandLineArgumentFunction("pool_add", "TownComprehensiveServices")]
+        [CommandLineFunctionality.CommandLineArgumentFunction("pool_add", "PartyExperiencePool")]
         public static string Add(List<string> args)
         {
             if (!Ready()) { return NotReadyText(); }
             if (args == null || args.Count == 0)
             {
-                return "用法：TownComprehensiveServices.pool_add <正整数>，例如 TownComprehensiveServices.pool_add 5000";
+                return "用法：PartyExperiencePool.pool_add <正整数>，例如 PartyExperiencePool.pool_add 5000";
             }
 
             int value;
@@ -70,7 +70,7 @@ namespace TownComprehensiveServices.Core
             return "经验池 +" + added + "（请求 " + value + "），当前 " + ExperiencePoolBehavior.CurrentXp + " / " + CapText;
         }
 
-        [CommandLineFunctionality.CommandLineArgumentFunction("pool_clear", "TownComprehensiveServices")]
+        [CommandLineFunctionality.CommandLineArgumentFunction("pool_clear", "PartyExperiencePool")]
         public static string Clear(List<string> args)
         {
             if (!Ready()) { return NotReadyText(); }
@@ -82,7 +82,7 @@ namespace TownComprehensiveServices.Core
         /// 卸载检查：经验已经留在士兵身上，不再需要在卸载前清零。
         /// 本命令只做一次状态汇报，避免误删玩家经验。
         /// </summary>
-        [CommandLineFunctionality.CommandLineArgumentFunction("pool_uninstall", "TownComprehensiveServices")]
+        [CommandLineFunctionality.CommandLineArgumentFunction("pool_uninstall", "PartyExperiencePool")]
         public static string Uninstall(List<string> args)
         {
             if (!Ready()) { return NotReadyText(); }
@@ -109,7 +109,7 @@ namespace TownComprehensiveServices.Core
             {
                 return "当前不在战役中，命令不可用";
             }
-            return "经验池 Behavior 未初始化（可能未进战役或注册失败，见 TownComprehensiveServices.log）";
+            return "经验池 Behavior 未初始化（可能未进战役或注册失败，见 PartyExperiencePool.log）";
         }
     }
 }
